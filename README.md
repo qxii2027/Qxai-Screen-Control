@@ -136,10 +136,6 @@ npm run build       # 仅构建
 
 Electron · React · TypeScript · electron-vite · OpenAI 兼容 Chat Completions · MCP
 
-## 发布页
-
-`release/` 是可直接部署的静态发布页（纯 HTML / CSS / 本地 GSAP，无构建步骤）。在 Cloudflare Pages 中把构建命令留空、输出目录设为 `release` 即可。下载按钮指向本仓库的 GitHub Release。
-
 ## 路线图
 
 - [ ] 流程模板市场与导入 / 导出
@@ -153,4 +149,4 @@ Electron · React · TypeScript · electron-vite · OpenAI 兼容 Chat Completio
 
 ## 致谢
 
-见 [ACKNOWLEDGEMENTS.md](ACKNOWLEDGEMENTS.md)。界面插画由本地 StarSea（SDXL）生成。
+见 [ACKNOWLEDGEMENTS.md](ACKNOWLEDGEMENTS.md)。界面插画由本地SDXL生成。
