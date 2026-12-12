@@ -51,7 +51,6 @@ QxAI Screen Control 能运行起来，依靠的是下面这些开源项目与开
 
 | 素材 | 来源 | 说明 |
 | --- | --- | --- |
-| 应用图标、托盘图标 | 使用本地 StarSea（Qwen-Image）生成 | 深蓝底 + 青色光标与流程节点 |
 | 界面插画与头像 | 使用本地 StarSea（SDXL）生成 | SDXL 基础模型：CreativeML Open RAIL++-M |
 
 ## 特别感谢
