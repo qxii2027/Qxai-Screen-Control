@@ -130,6 +130,12 @@ export class FlowControl {
     this.win = win
     this.ready = false
     win.setAlwaysOnTop(true, 'screen-saver')
+    try {
+      // Keep the bar out of screenshots the running flow captures on Windows.
+      win.setContentProtection(true)
+    } catch {
+      // Not supported everywhere; harmless when it fails.
+    }
     win.once('ready-to-show', () => {
       if (this.win !== win || win.isDestroyed()) return
       win.showInactive()
