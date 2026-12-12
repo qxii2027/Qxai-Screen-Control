@@ -1,0 +1,386 @@
+/* ==========================================================================
+   Minimal — flat cream theme
+   Warm off-white surfaces, muted caramel accents, no artwork or glow.
+   ========================================================================== */
+
+[data-theme='minimal'] {
+  --text: #3a342d;
+  --text-soft: #5d544a;
+  --muted: #8b8174;
+  --muted-2: #b5aa9b;
+  --line: rgba(95, 78, 60, 0.1);
+  --line-strong: rgba(95, 78, 60, 0.18);
+  --accent: #c29a72;
+  --accent-2: #e2cfb6;
+  --accent-rgb: 194, 154, 114;
+  --accent-2-rgb: 226, 207, 182;
+  --danger: #c07a76;
+  --success: #7d9c85;
+  --warning: #c59a62;
+  --shell-bg: linear-gradient(180deg, #fffdfa 0%, #f7f2ea 100%);
+  --aurora-a: transparent;
+  --aurora-b: transparent;
+  --bubble-bg: #f3eadf;
+  --surface-1: #fffdfa;
+  --surface-2: #fffefb;
+  --surface-hover: rgba(150, 118, 86, 0.08);
+  --inset-highlight: rgba(255, 255, 255, 0.8);
+}
+
+[data-theme='minimal'] .aurora,
+[data-theme='minimal'] .app-shell::after,
+[data-theme='minimal'] .brand-portrait,
+[data-theme='minimal'] .assistant-portrait,
+[data-theme='minimal'] .welcome-art {
+  display: none;
+}
+
+[data-theme='minimal'] .app-shell {
+  border: 1px solid rgba(95, 78, 60, 0.12);
+  box-shadow: 0 16px 40px rgba(95, 76, 55, 0.13);
+}
+
+[data-theme='minimal'] .app-header {
+  border-bottom-color: var(--line);
+}
+
+[data-theme='minimal'] .brand-orb,
+[data-theme='minimal'] .assistant-avatar,
+[data-theme='minimal'] .brand-portrait + .brand-orb,
+[data-theme='minimal'] .welcome-mark {
+  background: #f2e8da;
+  box-shadow: none;
+  border: 1px solid rgba(194, 154, 114, 0.25);
+}
+
+[data-theme='minimal'] .brand-orb > span,
+[data-theme='minimal'] .assistant-avatar > span {
+  background: #c29a72;
+}
+
+[data-theme='minimal'] .user-bubble {
+  background: var(--bubble-bg);
+  border-color: rgba(194, 154, 114, 0.24);
+  box-shadow: none;
+}
+
+[data-theme='minimal'] .composer-box {
+  background: #fffdfa;
+  border-color: var(--line-strong);
+  box-shadow: none;
+}
+
+[data-theme='minimal'] .composer-box:focus-within {
+  background: #fffefb;
+  border-color: rgba(194, 154, 114, 0.45);
+  box-shadow: 0 0 0 3px rgba(194, 154, 114, 0.08);
+  transform: none;
+}
+
+[data-theme='minimal'] .send-button {
+  background: var(--accent);
+  color: #fffdf8;
+  box-shadow: none;
+}
+
+[data-theme='minimal'] .send-button.stop {
+  background: rgba(192, 122, 118, 0.12);
+  color: #b06d69;
+  border-color: rgba(192, 122, 118, 0.3);
+}
+
+[data-theme='minimal'] .state-chip,
+[data-theme='minimal'] .state-chip.running,
+[data-theme='minimal'] .state-chip.awaiting {
+  background: rgba(247, 241, 232, 0.8);
+  border-color: var(--line);
+  color: var(--muted);
+}
+
+[data-theme='minimal'] .state-chip.running {
+  color: #966f4d;
+}
+
+[data-theme='minimal'] .state-chip.awaiting {
+  color: #a67b47;
+}
+
+[data-theme='minimal'] .settings-panel {
+  background: #fffdfa;
+  border-color: var(--line);
+  box-shadow: 0 18px 44px rgba(95, 76, 55, 0.16);
+}
+
+[data-theme='minimal'] .settings-tab.active {
+  color: #8a6645;
+  background: rgba(194, 154, 114, 0.14);
+}
+
+[data-theme='minimal'] .preset-card {
+  background: #fffdfa;
+  border-color: var(--line);
+}
+
+[data-theme='minimal'] .preset-card.active {
+  border-color: rgba(194, 154, 114, 0.55);
+  box-shadow: 0 0 0 2px rgba(194, 154, 114, 0.14);
+}
+
+[data-theme='minimal'] .tool-card,
+[data-theme='minimal'] .approval-card {
+  background: #fffdfa;
+  border-color: var(--line);
+  box-shadow: none;
+}
+
+[data-theme='minimal'] .pill {
+  background: rgba(255, 252, 246, 0.96);
+  border-color: var(--line);
+  box-shadow: 0 10px 28px rgba(95, 76, 55, 0.18);
+}
+
+/* No gradients anywhere in the minimal theme. */
+[data-theme='minimal'] {
+  --shell-bg: #fffdfa;
+  --bubble-bg: #f3eadf;
+}
+
+[data-theme='minimal'] .welcome-halo,
+[data-theme='minimal'] .composer.is-running::before {
+  display: none;
+}
+
+[data-theme='minimal'] .welcome-orb {
+  background: #f2e8da;
+  box-shadow: none;
+  border: 1px solid rgba(194, 154, 114, 0.35);
+}
+
+[data-theme='minimal'] .welcome-orb > span {
+  background: #c29a72;
+  box-shadow: none;
+}
+
+[data-theme='minimal'] .setup-card {
+  background: #fffdfa;
+  box-shadow: none;
+}
+
+[data-theme='minimal'] .thinking-orb {
+  background: #c29a72;
+  mask: none;
+  animation: none;
+}
+
+[data-theme='minimal'] .assistant-main.streaming .markdown > *:last-child::after {
+  background: var(--accent);
+}
+
+[data-theme='minimal'] .btn-primary {
+  background: var(--accent);
+  color: #fffdf8;
+  box-shadow: none;
+}
+
+[data-theme='minimal'] .toggle-input:checked + .toggle-track {
+  background: var(--accent);
+}
+
+[data-theme='minimal'] .pill-orb {
+  background: #c29a72;
+  box-shadow: none;
+}
+
+[data-theme='minimal'] .preset-thumb.minimal {
+  background: #f7f1e8;
+  box-shadow: inset 0 0 0 1px rgba(95, 78, 60, 0.1);
+}
+
+[data-theme='minimal'] .preset-swatch.minimal {
+  background: #c29a72;
+}
+
+/* Belt and braces: nothing in the minimal preset may render a gradient. */
+[data-theme='minimal'] *,
+[data-theme='minimal'] *::before,
+[data-theme='minimal'] *::after {
+  background-image: none !important;
+}
+
+[data-theme='minimal'] .preset-thumb.glass {
+  background: #1b2030;
+}
+
+[data-theme='minimal'] .preset-swatch.glass {
+  background: #6ee7f9;
+}
+
+[data-theme='minimal'] .preset-swatch.secretary {
+  background: #63d4e3;
+}
+
+/* Minimal history panel: cream, not the dark base surface. */
+[data-theme='minimal'] .conv-popover {
+  background: #fffdfa;
+  border-color: var(--line-strong);
+  box-shadow: 0 14px 38px rgba(95, 76, 55, 0.16);
+}
+
+[data-theme='minimal'] .conv-head {
+  border-bottom-color: var(--line);
+  color: var(--muted);
+}
+
+[data-theme='minimal'] .conv-item:hover {
+  background: rgba(194, 154, 114, 0.08);
+}
+
+[data-theme='minimal'] .conv-item.active {
+  background: rgba(194, 154, 114, 0.14);
+  box-shadow: inset 0 0 0 1px rgba(194, 154, 114, 0.26);
+}
+
+[data-theme='minimal'] .conv-main {
+  color: var(--text);
+}
+
+[data-theme='minimal'] .conv-confirm,
+[data-theme='minimal'] .conv-rename {
+  background: #fffdfa;
+  color: var(--text);
+}
+
+/* AI marks use the "awa" wordmark in the minimal preset. */
+[data-theme='minimal'] .assistant-avatar,
+[data-theme='minimal'] .brand-orb,
+[data-theme='minimal'] .welcome-orb,
+[data-theme='minimal'] .pill-orb {
+  display: grid;
+  place-items: center;
+}
+
+[data-theme='minimal'] .assistant-avatar > img,
+[data-theme='minimal'] .assistant-avatar > span,
+[data-theme='minimal'] .brand-orb > img,
+[data-theme='minimal'] .brand-orb > span,
+[data-theme='minimal'] .welcome-orb > span,
+[data-theme='minimal'] .pill-orb > img,
+[data-theme='minimal'] .pill-orb > span {
+  display: none;
+}
+
+[data-theme='minimal'] .assistant-avatar::after,
+[data-theme='minimal'] .brand-orb::after {
+  content: 'awa';
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: -0.06em;
+  color: #8a6645;
+}
+
+[data-theme='minimal'] .welcome-orb::after {
+  content: 'awa';
+  font-family: var(--mono);
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.06em;
+  color: #8a6645;
+}
+
+[data-theme='minimal'] .pill-orb::after {
+  content: 'awa';
+  font-family: var(--mono);
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: -0.06em;
+  color: #8a6645;
+}
+
+/* No box behind the awa wordmark — the letters themselves are the icon. */
+[data-theme='minimal'] .assistant-avatar,
+[data-theme='minimal'] .brand-orb,
+[data-theme='minimal'] .welcome-mark,
+[data-theme='minimal'] .welcome-orb,
+[data-theme='minimal'] .pill-orb {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Readable Markdown code blocks on the cream surface. */
+[data-theme='minimal'] .markdown code {
+  background: rgba(95, 78, 60, 0.07);
+  color: #5d544a;
+}
+
+[data-theme='minimal'] .markdown pre,
+[data-theme='minimal'] .md-code-block > pre {
+  background: #faf5ec;
+  border-color: rgba(95, 78, 60, 0.12);
+  color: #4c4136;
+  box-shadow: none;
+}
+
+[data-theme='minimal'] .markdown pre code {
+  background: transparent;
+  color: #4c4136;
+}
+
+[data-theme='minimal'] .md-code-block {
+  border-color: rgba(95, 78, 60, 0.14);
+}
+
+[data-theme='minimal'] .md-code-head {
+  background: #f4ecdf;
+  color: #8d7b66;
+  border-bottom-color: rgba(95, 78, 60, 0.12);
+}
+
+[data-theme='minimal'] .md-code-copy {
+  color: #8d7b66;
+}
+
+[data-theme='minimal'] .md-code-copy:hover {
+  color: #43382c;
+  border-color: rgba(95, 78, 60, 0.18);
+  background: rgba(95, 78, 60, 0.06);
+}
+
+/* Readable tool params/results on the cream surface. */
+[data-theme='minimal'] .tool-pre {
+  background: #f4ecdf;
+  color: #43382c;
+  border: 1px solid rgba(95, 78, 60, 0.12);
+}
+
+[data-theme='minimal'] .tool-result {
+  color: #43382c;
+}
+
+[data-theme='minimal'] .tool-error {
+  background: #fbede8;
+  color: #9c3b2f;
+  border-color: rgba(156, 59, 47, 0.2);
+}
+
+[data-theme='minimal'] .context-menu {
+  box-shadow: 0 16px 34px rgba(95, 76, 55, 0.2);
+}
+
+[data-theme='minimal'] .annotator-stage {
+  background: #f3eadf;
+}
+
+[data-theme='minimal'] .tool-label {
+  color: #8d7b66;
+}
+
+[data-theme='minimal'] .composer-mode-thumb {
+  background: #eadcc9;
+  box-shadow: inset 0 0 0 1px rgba(95, 78, 60, 0.08);
+}
+
+[data-theme='minimal'] .composer-mode-btn.active {
+  color: #6f5138;
+}
