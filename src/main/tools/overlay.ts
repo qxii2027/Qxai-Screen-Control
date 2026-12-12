@@ -160,6 +160,7 @@ export class ToolsOverlay {
   /** Stops timers and destroys the window without notifying the main app. */
   shutdown(): void {
     this.disposed = true
+    if (this.running) this.options.runner.cancel()
     if (this.pollTimer) {
       clearInterval(this.pollTimer)
       this.pollTimer = null

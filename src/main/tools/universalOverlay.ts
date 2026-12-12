@@ -154,6 +154,7 @@ export class UniversalOverlay {
 
   shutdown(): void {
     this.disposed = true
+    if (this.running) this.options.runner.cancel()
     this.alt.stop()
     this.denyAllApprovals()
     const win = this.win
