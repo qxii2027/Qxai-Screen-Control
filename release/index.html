@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>QxAI Screen Control — 把屏幕操作变成可复用的 AI 操作流</title>
+    <meta
+      name="description"
+      content="QxAI Screen Control 是面向 Windows 的屏幕自动化工具：截屏、定位窗口、点击输入，用 AI 判断串起可复用的操作流。"
+    />
+    <meta name="theme-color" content="#f6efe2" />
+    <meta property="og:title" content="QxAI Screen Control" />
+    <meta property="og:description" content="把屏幕操作，变成一条可复用的 AI 操作流。" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://github.com/Qxii2027/Qxai-Screen-Control" />
+    <meta property="og:image" content="./assets/icon.png" />
+    <meta name="twitter:card" content="summary" />
+    <link rel="icon" type="image/png" href="./assets/icon-256.png" />
+    <link rel="manifest" href="./site.webmanifest" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="./vendor/gsap.min.js" defer></script>
+    <script src="./vendor/ScrollTrigger.min.js" defer></script>
+    <script src="./main.js" defer></script>
+  </head>
+  <body>
+    <div class="grain" aria-hidden="true"></div>
+
+    <header class="nav" id="nav">
+      <a class="brand" href="#top" aria-label="QxAI Screen Control 首页">
+        <img src="./assets/icon.png" alt="" width="32" height="32" />
+        <span class="brand-copy">
+          <strong>QxAI</strong>
+          <span>Screen Control</span>
+        </span>
+      </a>
+      <nav class="nav-links" aria-label="主导航">
+        <a href="#features">两种流程</a>
+        <a href="#nodes">节点</a>
+        <a href="#safety">安全</a>
+        <a href="#download">下载</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="nav-gh" href="https://github.com/Qxii2027/Qxai-Screen-Control" target="_blank" rel="noreferrer">
+          <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+            <path
+              fill="currentColor"
+              d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"
+            />
+          </svg>
+          GitHub
+        </a>
+        <a class="btn btn-small" href="#download">下载</a>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div class="hero-aura" aria-hidden="true"></div>
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="pulse"></span>v1.0.0 · Windows x64 · MIT</p>
+          <h1>
+            <span class="line"><span>把屏幕操作，</span></span>
+            <span class="line"><span>变成一条<em class="mark">可复用的</em></span></span>
+            <span class="line"><span>AI 操作流。</span></span>
+          </h1>
+          <p class="lede">
+            不依赖 DOM，不写选择器，也不怕界面改版。它直接看屏幕、动鼠标、敲键盘；
+            遇到需要判断的地方，再把这一步交给模型。
+          </p>
+          <div class="cta-row">
+            <a
+              class="btn btn-primary"
+              id="heroDownload"
+              href="https://github.com/Qxii2027/Qxai-Screen-Control/releases/download/v1.0.0/Qxai-Screen-Control-1.0.0-setup.exe"
+            >
+              <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
+                <path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M4 17.5V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              下载 Windows 版
+            </a>
+            <a class="btn btn-ghost" href="#features">看看怎么用 <span aria-hidden="true">↓</span></a>
+          </div>
+          <ul class="hero-points">
+            <li><span></span>0 个 DOM 依赖</li>
+            <li><span></span>10 种流程节点</li>
+            <li><span></span>敏感操作逐次确认</li>
+          </ul>
+        </div>
+
+        <figure class="hero-stage">
+          <div class="stage-tilt">
+            <div class="canvas" id="heroCanvas">
+              <div class="canvas-bar">
+                <span class="canvas-dots"><i></i><i></i><i></i></span>
+                <span class="canvas-title">daily-report.flow</span>
+                <span class="canvas-run"><i></i>运行</span>
+              </div>
+              <div class="canvas-grid" aria-hidden="true"></div>
+              <svg class="canvas-edges" viewBox="0 0 640 460" preserveAspectRatio="none" aria-hidden="true">
+                <path class="edge edge-a" d="M186 138 C 258 138, 262 112, 330 112" />
+                <path class="edge edge-b" d="M186 138 C 258 138, 250 300, 320 300" />
+                <path class="edge edge-c" d="M470 112 C 540 112, 530 300, 468 300" />
+                <path class="edge edge-d" d="M180 300 C 250 300, 250 372, 330 372" />
+              </svg>
+
+              <article class="node node-judge" data-node="1">
+                <header><span class="node-dot amber"></span>AI 判断 <em>窗口</em></header>
+                <p>今天已经填过日报了吗？</p>
+                <div class="node-tags"><span>是</span><span>否</span></div>
+              </article>
+
+              <article class="node node-mouse" data-node="2">
+                <header><span class="node-dot cyan"></span>鼠标 <em>点击</em></header>
+                <p>打开「新建日报」</p>
+                <div class="node-target"><i></i>0.62, 0.28</div>
+              </article>
+
+              <article class="node node-ai" data-node="3">
+                <header><span class="node-dot teal"></span>AI 填写 <em>输入框</em></header>
+                <p>根据今天的屏幕内容，写一段 40 字的进展说明。</p>
+              </article>
+
+              <article class="node node-done" data-node="4">
+                <header><span class="node-dot green"></span>完成 <em>保存</em></header>
+                <p>Ctrl + S · 等待保存完成</p>
+                <div class="node-progress"><i></i></div>
+              </article>
+
+              <div class="cursor" id="heroCursor" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22">
+                  <path d="M5 3.5 19 11l-6.2 1.6L10 19.5 5 3.5Z" fill="currentColor" stroke="#fffaf1" stroke-width="1.4" stroke-linejoin="round" />
+                </svg>
+                <span class="cursor-label">AI</span>
+              </div>
+
+              <div class="canvas-log" id="heroLog">
+                <span class="log-time">09:31</span>
+                <span class="log-text">窗口 AI 正在读取界面…</span>
+              </div>
+            </div>
+          </div>
+          <figcaption class="stage-caption">
+            <span>fig. 01</span>
+            一条日报流程：读取 → 判断 → 点击 → 撰写 → 保存
+          </figcaption>
+        </figure>
+
+        <div class="scroll-cue" aria-hidden="true"><span></span>向下滚动</div>
+      </section>
+
+      <section class="note-strip" aria-label="设计原则">
+        <div class="note-inner">
+          <span class="note-label">工作笔记 / 001</span>
+          <p>不追求全自动。把不确定的地方留给人，把重复的地方交给流程。</p>
+          <span class="note-sign">Qxii2027</span>
+        </div>
+      </section>
+
+      <section class="section" id="features">
+        <header class="section-head">
+          <p class="kicker">两种方式 · 同一种思路</p>
+          <h2>从固定表单，<br />到会思考的流程。</h2>
+          <p class="section-lede">
+            先用最简单的方式跑通，再把需要判断的步骤交给 AI。流程不是录屏，而是一张随时可改的图。
+          </p>
+        </header>
+
+        <div class="feature-grid">
+          <article class="feature-card reveal">
+            <div class="feature-visual simple-visual" aria-hidden="true">
+              <div class="screen">
+                <div class="screen-bar"><i></i><i></i><i></i><span>客户信息</span></div>
+                <div class="screen-body">
+                  <label>姓名</label><div class="field"></div>
+                  <label>公司</label><div class="field"></div>
+                  <label>备注</label><div class="field tall"></div>
+                </div>
+                <span class="hotspot h1">1</span>
+                <span class="hotspot h2">2</span>
+                <span class="hotspot h3">3</span>
+                <span class="alt-key">Alt</span>
+              </div>
+            </div>
+            <div class="feature-copy">
+              <p class="feature-index">01 / 简易操作流</p>
+              <h3>Alt 点几下，<br />固定操作就能跑。</h3>
+              <p>在屏幕上按 Alt 点击，放置「点击」或「AI 填写」节点。按顺序执行，适合每天重复的表单、菜单和录入。</p>
+              <ul>
+                <li>任意坐标点击</li>
+                <li>AI 读取当前画面后填写</li>
+                <li>每步可设置等待与回车</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="feature-card feature-card-wide reveal">
+            <div class="feature-copy">
+              <p class="feature-index">02 / 全能操作流</p>
+              <h3>像搭积木一样，<br />搭一条会判断的流程。</h3>
+              <p>ComfyUI 式连线画布。键鼠动作、AI 读取、判断分支、循环与并行，全部看得见、改得动。</p>
+              <ul>
+                <li>按键 / 输入 / 点击 / 拖动</li>
+                <li>窗口 AI、区域 AI、差异观察</li>
+                <li>并行分支与冲突策略</li>
+              </ul>
+            </div>
+            <div class="feature-visual graph-visual" aria-hidden="true">
+              <svg viewBox="0 0 520 300" class="graph-svg">
+                <path class="g-edge" d="M126 84 C 190 84, 190 138, 246 138" />
+                <path class="g-edge" d="M126 84 C 190 84, 190 224, 246 224" />
+                <path class="g-edge" d="M360 138 C 410 138, 410 180, 446 180" />
+                <path class="g-edge" d="M360 224 C 410 224, 410 200, 446 196" />
+                <circle class="g-pulse" r="4">
+                  <animateMotion dur="3.2s" repeatCount="indefinite" path="M126 84 C 190 84, 190 138, 246 138" />
+                </circle>
+                <circle class="g-pulse g-pulse-b" r="3.5">
+                  <animateMotion dur="3.2s" begin="0.8s" repeatCount="indefinite" path="M360 138 C 410 138, 410 180, 446 180" />
+                </circle>
+              </svg>
+              <div class="g-node g-1"><span>AI 判断</span>已登录？</div>
+              <div class="g-node g-2"><span>窗口 AI</span>读取列表</div>
+              <div class="g-node g-3"><span>鼠标</span>点击第一条</div>
+              <div class="g-node g-4"><span>完成</span>保存并退出</div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="section nodes-section" id="nodes">
+        <div class="nodes-copy">
+          <p class="kicker">10 种节点 · 足够拆开任何界面操作</p>
+          <h2>每一步，<br />都是一个可替换的零件。</h2>
+          <p class="section-lede">
+            不再把所有逻辑塞进一段脚本。哪一步不稳，就换哪一步；哪一步需要判断，就把 AI 放进去。
+          </p>
+          <a class="text-link" href="https://github.com/Qxii2027/Qxai-Screen-Control#readme" target="_blank" rel="noreferrer">
+            查看完整节点说明 <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+        <ul class="node-grid" id="nodeGrid">
+          <li class="node-item"><b>01</b><strong>键盘按键</strong><span>Enter · Ctrl+S · 任意组合键</span></li>
+          <li class="node-item"><b>02</b><strong>输入文字</strong><span>固定文本，或来自上一步的结果</span></li>
+          <li class="node-item"><b>03</b><strong>鼠标操作</strong><span>左键 · 右键 · 拖动</span></li>
+          <li class="node-item"><b>04</b><strong>AI 撰写</strong><span>看懂屏幕，再写进输入框</span></li>
+          <li class="node-item"><b>05</b><strong>AI 工具</strong><span>调用 MCP 与内置工具</span></li>
+          <li class="node-item is-hot"><b>06</b><strong>AI 判断</strong><span>根据画面选择分支</span></li>
+          <li class="node-item"><b>07</b><strong>窗口 AI</strong><span>只读取指定窗口</span></li>
+          <li class="node-item"><b>08</b><strong>区域 AI</strong><span>只看屏幕上的一个矩形</span></li>
+          <li class="node-item"><b>09</b><strong>差异观察</strong><span>等界面真正发生变化</span></li>
+          <li class="node-item"><b>10</b><strong>并行分支</strong><span>多条路径同时推进</span></li>
+        </ul>
+      </section>
+
+      <section class="section demo-section" id="demo">
+        <div class="demo-head">
+          <div>
+            <p class="kicker">运行起来是什么样</p>
+            <h2>它会看，会等，<br />也会自己决定。</h2>
+          </div>
+          <button class="btn btn-ghost replay" id="replay" type="button">
+            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+              <path d="M4 4v6h6M20 20v-6h-6M5.5 15a7 7 0 0 0 12.5 2M18.5 9A7 7 0 0 0 6 7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            重播
+          </button>
+        </div>
+
+        <div class="demo-shell reveal" id="demoShell">
+          <div class="demo-side">
+            <div class="demo-target">
+              <div class="target-bar"><span>日报系统</span><i></i></div>
+              <div class="target-body">
+                <span class="target-title">本周进展</span>
+                <div class="skeleton w60"></div>
+                <div class="skeleton w90"></div>
+                <div class="skeleton w40"></div>
+                <div class="target-note">
+                  <div class="skeleton w90"></div>
+                  <div class="skeleton w70"></div>
+                  <div class="skeleton w50"></div>
+                </div>
+                <div class="target-row"><span class="status-dot"></span><span class="skeleton w70"></span></div>
+                <div class="target-row"><span class="status-dot"></span><span class="skeleton w50"></span></div>
+                <button class="fake-btn" type="button" tabindex="-1">新建日报</button>
+                <div class="target-save" id="targetSave"><span class="save-dot"></span><span id="saveLabel">自动保存已开启</span></div>
+              </div>
+              <div class="scanline"></div>
+            </div>
+            <p class="demo-caption">屏幕就是流程的输入。</p>
+          </div>
+
+          <div class="demo-timeline">
+            <ol class="steps" id="demoSteps">
+              <li data-step="1"><span class="step-num">1</span><div><strong>窗口 AI</strong><p>读取「日报系统」的当前状态</p></div></li>
+              <li data-step="2"><span class="step-num">2</span><div><strong>AI 判断</strong><p>今天是否已经填写过？</p></div></li>
+              <li data-step="3"><span class="step-num">3</span><div><strong>鼠标点击</strong><p>点击「新建日报」</p></div></li>
+              <li data-step="4"><span class="step-num">4</span><div><strong>AI 撰写</strong><p>根据今天的工作内容写进展</p></div></li>
+              <li data-step="5"><span class="step-num">5</span><div><strong>差异观察</strong><p>等待保存提示出现，流程结束</p></div></li>
+            </ol>
+            <div class="demo-status"><span class="demo-dot"></span><span id="demoStatus">准备运行…</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section safety-section" id="safety">
+        <div class="safety-copy">
+          <p class="kicker">它很强，但不会自作主张</p>
+          <h2>该自动的自动，<br />该问你的会问。</h2>
+          <p class="section-lede">
+            截屏和读取窗口可以直接执行。点击、输入、按键会改变电脑状态，默认逐次请求你的确认，也可以对当前会话选择「始终允许」。
+          </p>
+          <ul class="safety-list">
+            <li><span>01</span><div><strong>只读自动执行</strong><p>截图、窗口列表、沙箱查看不会打扰你。</p></div></li>
+            <li><span>02</span><div><strong>敏感操作逐次确认</strong><p>鼠标、键盘和拖动都需要明确授权。</p></div></li>
+            <li><span>03</span><div><strong>随时中止</strong><p>流程运行中可以立刻停下，之后由你决定怎么收尾。</p></div></li>
+          </ul>
+        </div>
+
+        <div class="approval-card" id="approvalCard">
+          <div class="approval-head">
+            <span class="approval-icon">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                <path d="M4 4l7 16 2.4-6.6L20 11 4 4Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+              </svg>
+            </span>
+            <div><strong>需要你的确认</strong><span>agent_click · 点击鼠标</span></div>
+          </div>
+          <div class="approval-body">
+            <div class="approval-row"><span>位置</span><code>612, 284</code></div>
+            <div class="approval-row"><span>次数</span><code>单击 · 左键</code></div>
+            <div class="approval-row"><span>流程</span><code>daily-report.flow</code></div>
+          </div>
+          <div class="approval-actions">
+            <button class="approve" type="button" id="approveBtn">允许一次</button>
+            <button class="deny" type="button">拒绝</button>
+          </div>
+          <p class="approval-foot">敏感操作会先隐藏悬浮窗，执行后再恢复。</p>
+        </div>
+      </section>
+
+      <section class="section download-section" id="download">
+        <div class="download-head">
+          <p class="kicker">下载 · v1.0.0</p>
+          <h2>把重复的操作<br />交给一条流程。</h2>
+          <p class="section-lede">Windows 10 / 11 · x64 · 安装版与便携版内容一致。安装包与校验值通过 GitHub Release 发布。</p>
+        </div>
+
+        <div class="download-grid">
+          <a
+            class="download-card is-primary"
+            href="https://github.com/Qxii2027/Qxai-Screen-Control/releases/download/v1.0.0/Qxai-Screen-Control-1.0.0-setup.exe"
+          >
+            <div class="download-top"><span class="download-kind">推荐</span><span class="download-os">Windows x64</span></div>
+            <h3>安装版</h3>
+            <p>标准安装，创建开始菜单与桌面快捷方式，支持开机自启。</p>
+            <div class="download-meta"><span>exe · 约 113 MiB</span><span class="download-cta">下载 <i>↓</i></span></div>
+          </a>
+          <a
+            class="download-card"
+            href="https://github.com/Qxii2027/Qxai-Screen-Control/releases/download/v1.0.0/Qxai-Screen-Control-1.0.0-portable.exe"
+          >
+            <div class="download-top"><span class="download-kind ghost">便携</span><span class="download-os">Windows x64</span></div>
+            <h3>便携版</h3>
+            <p>单个 exe，无需安装。适合放在 U 盘或临时机器上使用。</p>
+            <div class="download-meta"><span>exe · 约 113 MiB</span><span class="download-cta">下载 <i>↓</i></span></div>
+          </a>
+        </div>
+
+        <div class="download-foot">
+          <a class="text-link" href="https://github.com/Qxii2027/Qxai-Screen-Control/releases" target="_blank" rel="noreferrer">
+            所有版本与更新记录 <span aria-hidden="true">↗</span>
+          </a>
+          <details class="checksums">
+            <summary>SHA-256 校验值</summary>
+            <code>setup &nbsp; 8696499FE1FE736A7F12182B695924680D793307BAA4DCD9A6A9D086F406500F</code>
+            <code>portable &nbsp; 44C0E782E4A4A862A092EB30373A4F147554822158576804D7AABAE6C3A6F9A3</code>
+          </details>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-brand">
+        <img src="./assets/icon.png" alt="" width="36" height="36" />
+        <div><strong>QxAI Screen Control</strong><span>把屏幕操作，变成可复用的 AI 操作流。</span></div>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/Qxii2027/Qxai-Screen-Control" target="_blank" rel="noreferrer">GitHub</a>
+        <a href="https://github.com/Qxii2027/Qxai-Screen-Control/releases" target="_blank" rel="noreferrer">Releases</a>
+        <a href="https://github.com/Qxii2027/Qxai-Screen-Control/issues" target="_blank" rel="noreferrer">Issues</a>
+        <a href="https://github.com/Qxii2027/Qxai-Screen-Control/blob/main/LICENSE" target="_blank" rel="noreferrer">MIT License</a>
+      </div>
+      <p class="footer-note">© 2026 Qxii2027 · 屏幕自动化有风险，请只在授权的电脑与账号上使用。</p>
+    </footer>
+  </body>
+</html>

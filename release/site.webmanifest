@@ -1,0 +1,21 @@
+{
+  "name": "QxAI Screen Control",
+  "short_name": "QxAI",
+  "description": "把屏幕操作，变成一条可复用的 AI 操作流。",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f6efe2",
+  "theme_color": "#f6efe2",
+  "icons": [
+    {
+      "src": "/assets/icon-256.png",
+      "sizes": "256x256",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
