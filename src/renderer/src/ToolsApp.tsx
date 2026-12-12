@@ -573,11 +573,11 @@ export function ToolsApp(): React.JSX.Element {
                 checked={newDesktop}
                 onChange={(event) => setNewDesktop(event.target.checked)}
               />
-              在新桌面执行（隔离）
+              后台隔离执行（我换到新桌面）
             </label>
             {newDesktop ? (
               <p className="tools-dialog-tip">
-                会创建并切换到「QxAI Task」虚拟桌面，流程启动的窗口都在那里打开。切回你的桌面时自动化自动暂停，右下角按钮可随时切换桌面或中断。
+                会把您切到「QxAI 工作区」虚拟桌面，操作流留在原桌面继续运行。后台模式不移动鼠标、不抢前台，您可以在新桌面正常工作；右下角浮条可随时切换桌面或中断。
               </p>
             ) : null}
 

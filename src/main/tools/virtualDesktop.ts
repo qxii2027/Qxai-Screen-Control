@@ -10,6 +10,8 @@ import { existsSync } from 'node:fs'
  */
 
 export const AUTOMATION_DESKTOP_NAME = 'QxAI Task'
+/** The desktop the user is moved to while a flow runs in the background. */
+export const USER_DESKTOP_NAME = 'QxAI 工作区'
 
 export interface DesktopSnapshot {
   index: number
@@ -95,17 +97,35 @@ export class VirtualDesktopService {
 
   /** Finds (or creates) the reusable automation desktop; returns its index. */
   async ensureAutomationDesktop(): Promise<number> {
-    const found = await this.run([`/GetDesktop:${AUTOMATION_DESKTOP_NAME}`])
+    return this.ensureDesktop(AUTOMATION_DESKTOP_NAME)
+  }
+
+  /** Finds (or creates) a named desktop; returns its index. */
+  async ensureDesktop(name: string): Promise<number> {
+    const found = await this.run([`/GetDesktop:${name}`])
     const existing = SELECTED_RE.exec(found.stdout)
     if (existing) return Number(existing[1])
-    const created = await this.run(['/New', `/Name:${AUTOMATION_DESKTOP_NAME}`])
+    const created = await this.run(['/New', `/Name:${name}`])
     const match = CREATED_RE.exec(created.stdout)
     if (!match) {
       const detail = (created.stderr || created.stdout).trim()
       throw new Error(
         detail
-          ? `无法创建任务桌面：${detail.slice(0, 160)}`
-          : '无法创建任务桌面，请确认系统支持虚拟桌面'
+          ? `无法创建桌面：${detail.slice(0, 160)}`
+          : '无法创建虚拟桌面，请确认系统支持虚拟桌面'
+      )
+    }
+    return Number(match[1])
+  }
+
+  /** Creates an unnamed desktop without switching to it. */
+  async createDesktop(): Promise<number> {
+    const created = await this.run(['/New'])
+    const match = CREATED_RE.exec(created.stdout)
+    if (!match) {
+      const detail = (created.stderr || created.stdout).trim()
+      throw new Error(
+        detail ? `无法创建桌面：${detail.slice(0, 160)}` : '无法创建虚拟桌面'
       )
     }
     return Number(match[1])

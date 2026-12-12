@@ -256,7 +256,7 @@ export interface FlowControlState {
   running: boolean
   /** Whether the flow runs on the separate automation desktop. */
   isolated: boolean
-  /** The user switched back, so input is paused until they return. */
+  /** Kept for compatibility; background input no longer pauses. */
   paused: boolean
   /** The active virtual desktop is the automation desktop. */
   onAutomation: boolean

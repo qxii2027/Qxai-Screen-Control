@@ -2,9 +2,16 @@ import { desktopCapturer, screen } from 'electron'
 import { cp } from 'node:fs/promises'
 import { existsSync, mkdirSync, readdirSync, statSync, type Dirent } from 'node:fs'
 import { basename, join, resolve, sep } from 'node:path'
-import type { OpenAITool, ToolResult } from '@shared/types'
+import type { OpenAITool, ToolImage, ToolResult } from '@shared/types'
 import type { DesktopContextService } from '../desktopContext'
-import { InputController } from './inputControl'
+import { InputController, type InputAction } from './inputControl'
+
+/** Routes AI tool actions to the automation desktop while a flow is isolated. */
+export interface AgentBackgroundBridge {
+  active: () => boolean
+  input: (action: InputAction) => Promise<ToolResult>
+  screen: () => Promise<ToolImage | null>
+}
 
 const SCREENSHOT_SIZE = { width: 1600, height: 1000 }
 const JPEG_QUALITY = 82
@@ -58,11 +65,22 @@ export class BuiltinToolRegistry {
   private readonly input: InputController
   private readonly sandboxDir: string
   private sandboxEnabled = true
+  private backgroundBridge: AgentBackgroundBridge | null = null
 
   constructor(desktopContext: DesktopContextService, dataDir: string) {
     this.desktopContext = desktopContext
     this.input = new InputController(dataDir)
     this.sandboxDir = join(dataDir, 'sandbox')
+  }
+
+  setBackgroundBridge(bridge: AgentBackgroundBridge | null): void {
+    this.backgroundBridge = bridge
+  }
+
+  private runInput(action: InputAction): Promise<ToolResult> {
+    const bridge = this.backgroundBridge
+    if (bridge?.active()) return bridge.input(action)
+    return this.input.run(action)
   }
 
   /** Hides sandbox tools when the user turned the sandbox off. */
@@ -323,7 +341,7 @@ export class BuiltinToolRegistry {
         return { text: `已等待 ${ms} 毫秒。` }
       }
       case 'agent_click':
-        return this.input.run({
+        return this.runInput({
           type: 'click',
           x: Number(args.x),
           y: Number(args.y),
@@ -331,7 +349,7 @@ export class BuiltinToolRegistry {
           clicks: Number(args.clicks) === 2 ? 2 : 1
         })
       case 'agent_drag':
-        return this.input.run({
+        return this.runInput({
           type: 'drag',
           fromX: Number(args.fromX),
           fromY: Number(args.fromY),
@@ -339,11 +357,11 @@ export class BuiltinToolRegistry {
           toY: Number(args.toY)
         })
       case 'agent_type':
-        return this.input.run({ type: 'type', text: String(args.text ?? '') })
+        return this.runInput({ type: 'type', text: String(args.text ?? '') })
       case 'agent_key':
-        return this.input.run({ type: 'key', keys: String(args.keys ?? '') })
+        return this.runInput({ type: 'key', keys: String(args.keys ?? '') })
       case 'agent_scroll':
-        return this.input.run({
+        return this.runInput({
           type: 'scroll',
           x: typeof args.x === 'number' ? Number(args.x) : undefined,
           y: typeof args.y === 'number' ? Number(args.y) : undefined,
@@ -499,6 +517,21 @@ export class BuiltinToolRegistry {
   }
 
   private async captureScreen(): Promise<ToolResult> {
+    const bridge = this.backgroundBridge
+    if (bridge?.active()) {
+      try {
+        const image = await bridge.screen()
+        if (!image) return { text: '后台任务桌面截图失败。' }
+        return {
+          text: '已截取后台任务桌面。点击/拖拽请使用 0~1 相对坐标（左上 0,0，右下 1,1），与这张截图对应。',
+          images: [image]
+        }
+      } catch (error) {
+        return {
+          text: `后台任务桌面截图失败：${error instanceof Error ? error.message : String(error)}`
+        }
+      }
+    }
     try {
       const sources = await desktopCapturer.getSources({
         types: ['screen'],
@@ -592,7 +625,7 @@ export class BuiltinToolRegistry {
     }
     const target = unique[0]
     if (!target.hwnd) return { text: `窗口「${target.title}」没有有效的窗口句柄。` }
-    return this.input.run({ type: 'focus', hwnd: target.hwnd })
+    return this.runInput({ type: 'focus', hwnd: target.hwnd })
   }
 }
 

@@ -2095,11 +2095,11 @@ export function FlowApp(): React.JSX.Element {
                 checked={newDesktop}
                 onChange={(event) => setNewDesktop(event.target.checked)}
               />
-              在新桌面执行（隔离）
+              后台隔离执行（我换到新桌面）
             </label>
             {newDesktop ? (
               <p className="flow-hint">
-                会创建并切换到「QxAI Task」虚拟桌面，流程启动或指定的窗口会移过去。切回你的桌面时自动化自动暂停，右下角浮条可随时切换桌面或中断。
+                会把您切到「QxAI 工作区」虚拟桌面，操作流留在原桌面继续运行。后台模式不移动鼠标、不抢前台，您可以在新桌面正常工作；右下角浮条可随时切换桌面或中断。
               </p>
             ) : null}
 

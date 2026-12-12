@@ -1,6 +1,6 @@
 {
   "name": "qxai-screen-control",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "QxAI Screen Control - AI screen-operation flows for Windows: capture, click, type, and let AI decide, on a reusable visual canvas.",
   "main": "./out/main/index.js",
   "author": "Qxii2027",

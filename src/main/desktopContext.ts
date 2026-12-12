@@ -53,9 +53,16 @@ public static class DesktopProbe {
       GetWindowThreadProcessId(hWnd, out pid);
       if (pid == (uint)selfPid) return true;
 
+      int onCurrent = 0;
+      try { manager.IsWindowOnCurrentVirtualDesktop(hWnd, out onCurrent); } catch { }
+
       int cloaked = 0;
       try { DwmGetWindowAttribute(hWnd, 14, out cloaked, sizeof(int)); } catch { }
-      if (cloaked != 0) return true;
+      // Windows on other virtual desktops are DWM-cloaked but perfectly
+      // capturable with PrintWindow and drivable with posted messages. Keep
+      // them so isolated flows and agent_list_desktops can see them; skip only
+      // shell-cloaked windows on the desktop the user is looking at.
+      if (cloaked != 0 && onCurrent != 0) return true;
 
       string processName = "";
       try { processName = Process.GetProcessById((int)pid).ProcessName; } catch { }
@@ -67,8 +74,6 @@ public static class DesktopProbe {
       int height = rect.Bottom - rect.Top;
       if (width < 80 || height < 40) return true;
 
-      int onCurrent = 0;
-      try { manager.IsWindowOnCurrentVirtualDesktop(hWnd, out onCurrent); } catch { }
       Guid desktopId = Guid.Empty;
       try { manager.GetWindowDesktopId(hWnd, out desktopId); } catch { }
 

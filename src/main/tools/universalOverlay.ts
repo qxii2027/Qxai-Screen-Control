@@ -196,6 +196,9 @@ export class UniversalOverlay {
     resolve: (decision: FlowApprovalDecision) => void
   }): void {
     this.approval = { id: item.request.id, resolve: item.resolve }
+    // While isolated the overlay lives on the automation desktop; show it on
+    // the user's desktop too so the dialog is not invisible.
+    void this.options.desktop.pinOverlay()
     this.send('flow:approval', item.request)
     this.applyMouseIgnore()
   }
@@ -241,16 +244,12 @@ export class UniversalOverlay {
       totalRounds: 0,
       step: 0,
       totalSteps: 0,
-      label: isolate ? '正在准备任务桌面…' : '正在执行…'
+      label: isolate ? '正在准备后台桌面…' : '正在执行…'
     })
     let isolated = false
     try {
       if (isolate) {
-        const targets = await this.isolationTargets(flow)
-        const begun = await this.options.desktop.begin({
-          overlayHwnd: this.hwnd(),
-          targetHwnds: targets
-        })
+        const begun = await this.options.desktop.begin({ overlayHwnd: this.hwnd() })
         if (!begun.ok) {
           this.running = false
           this.applyMouseIgnore()
@@ -258,7 +257,7 @@ export class UniversalOverlay {
           return { ok: false, error: begun.error }
         }
         isolated = true
-        this.options.control.update({ label: '执行中' })
+        this.options.control.update({ label: '后台执行中' })
       }
       this.send('flow:run-begin', flow)
       await this.options.runner.runGraph(flow, payload.repeat)
@@ -290,35 +289,7 @@ export class UniversalOverlay {
     }
   }
 
-  /** Window handles the graph explicitly targets; moved to the task desktop. */
-  private async isolationTargets(flow: ToolFlow): Promise<string[]> {
-    const nodes = flow.graph?.nodes ?? []
-    const handles = new Set<string>()
-    const titles: string[] = []
-    for (const node of nodes) {
-      const target = node.target
-      if (!target || target.mode !== 'window') continue
-      if (target.windowHwnd && target.windowHwnd > 0) {
-        handles.add(String(Math.round(target.windowHwnd)))
-      } else if (target.windowTitle?.trim()) {
-        titles.push(target.windowTitle.trim())
-      }
-    }
-    if (titles.length > 0 && this.options.listWindows) {
-      try {
-        const windows = await this.options.listWindows()
-        for (const title of titles) {
-          const match = windows.find((window) => window.title.includes(title))
-          if (match?.hwnd) handles.add(String(match.hwnd))
-        }
-      } catch {
-        // The title may belong to a window that is already gone.
-      }
-    }
-    return [...handles]
-  }
-
-  /** Native handle of the overlay window, used to move it to the task desktop. */
+  /** Native handle of the overlay window, used when an approval must be pinned. */
   hwnd(): string | null {
     const win = this.win
     if (!win || win.isDestroyed()) return null
@@ -360,7 +331,10 @@ export class UniversalOverlay {
     if (approval) approval.resolve(decision)
     const next = this.approvalQueue.shift()
     if (next) this.showApproval(next)
-    else this.applyMouseIgnore()
+    else {
+      void this.options.desktop.unpinOverlay()
+      this.applyMouseIgnore()
+    }
   }
 
   private send(channel: string, payload: unknown): void {

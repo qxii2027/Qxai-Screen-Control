@@ -236,7 +236,7 @@ export class ToolsOverlay {
       totalRounds: 0,
       step: 0,
       totalSteps: 0,
-      label: isolate ? '正在准备任务桌面…' : '正在执行…'
+      label: isolate ? '正在准备后台桌面…' : '正在执行…'
     })
     let isolated = false
     try {
@@ -249,7 +249,7 @@ export class ToolsOverlay {
           return { ok: false, error: begun.error }
         }
         isolated = true
-        this.options.control.update({ label: '执行中' })
+        this.options.control.update({ label: '后台执行中' })
       }
       this.send('tools:run-begin', flow)
       await this.options.runner.run(flow, payload.repeat)
@@ -280,7 +280,7 @@ export class ToolsOverlay {
     }
   }
 
-  /** Native handle of the overlay window, used to move it to the task desktop. */
+  /** Native handle of the overlay window; isolated runs pin it for approvals. */
   hwnd(): string | null {
     const win = this.win
     if (!win || win.isDestroyed()) return null

@@ -25,10 +25,12 @@ export function FlowControlApp(): React.JSX.Element {
       ? `第 ${state.round}/${state.totalRounds} 轮 · 步骤 ${state.step}/${state.totalSteps}`
       : ''
   const detail = paused
-    ? '回到任务桌面后继续'
-    : state?.label && state.label !== '执行中'
-      ? state.label
-      : progress || '执行中'
+    ? '切回工作桌面后继续'
+    : progress
+      ? progress
+      : state?.label && state.label !== '执行中'
+        ? state.label
+        : '执行中'
 
   const interrupt = (): void => {
     if (stopped) return
@@ -43,7 +45,9 @@ export function FlowControlApp(): React.JSX.Element {
           <div className="flow-control-drag">
             <span className={`flow-control-dot ${paused ? 'is-paused' : ''}`} />
             <div className="flow-control-copy">
-              <strong>{paused ? '自动化已暂停' : 'QxAI 正在执行'}</strong>
+              <strong>
+                {paused ? '自动化已暂停' : isolated ? 'QxAI 后台执行中' : 'QxAI 正在执行'}
+              </strong>
               <span>{stopped ? '正在中断…' : detail}</span>
             </div>
           </div>
@@ -52,10 +56,10 @@ export function FlowControlApp(): React.JSX.Element {
               <button
                 type="button"
                 className="flow-control-btn"
-                title="在我的桌面和任务桌面之间切换"
+                title="在我的新桌面和运行任务的原桌面之间切换"
                 onClick={() => void window.qxai.flowControl.toggleDesktop()}
               >
-                {state?.onAutomation ? '回我的桌面' : '去任务桌面'}
+                {state?.onAutomation ? '回工作桌面' : '去任务桌面'}
               </button>
             ) : null}
             <button

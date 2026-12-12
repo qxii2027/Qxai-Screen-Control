@@ -1,4 +1,4 @@
-import { app, ipcMain, safeStorage, shell } from 'electron'
+import { app, ipcMain, safeStorage, screen, shell, nativeImage } from 'electron'
 import { join } from 'node:path'
 import type { CaptureSelectedPayload } from '@shared/types'
 import { AgentManager } from './agentBackend/manager'
@@ -17,9 +17,10 @@ import { streamChatCompletion } from './llm/client'
 import { ToolFlowStore } from './tools/flowStore'
 import { FlowControl } from './tools/flowControl'
 import { FlowDesktopSession } from './tools/flowDesktop'
+import { BackgroundInput } from './tools/backgroundInput'
 import { ToolsOverlay } from './tools/overlay'
 import { ToolFlowRunner } from './tools/runner'
-import { ScreenTargetService } from './tools/screenTargets'
+import { ScreenTargetService, type CapturedTarget } from './tools/screenTargets'
 import { UniversalOverlay } from './tools/universalOverlay'
 import { VirtualDesktopService } from './tools/virtualDesktop'
 import { buildToolCatalog } from './tools/toolCatalog'
@@ -135,10 +136,75 @@ async function bootstrap(): Promise<void> {
   const desktopService = new VirtualDesktopService(
     resourcePath('virtual-desktop/VirtualDesktop.exe')
   )
-  flowDesktop = new FlowDesktopSession(desktopService, {
-    hwnd: () => flowControl?.hwnd() ?? null,
-    update: (patch) => flowControl?.update(patch)
+  const backgroundInput = new BackgroundInput(
+    resourcePath('native-input/NativeInput.exe'),
+    userData
+  )
+  flowDesktop = new FlowDesktopSession(
+    desktopService,
+    {
+      hwnd: () => flowControl?.hwnd() ?? null,
+      update: (patch) => flowControl?.update(patch)
+    },
+    backgroundInput
+  )
+
+  /** Full primary screen rendered from the automation desktop's windows. */
+  const backgroundCapture = async (target: {
+    mode: 'screen' | 'region' | 'window'
+    region?: { x: number; y: number; width: number; height: number }
+  }): Promise<CapturedTarget> => {
+    const display = screen.getPrimaryDisplay()
+    const raw = target.region
+    const region = raw
+      ? {
+          x: Math.max(0, Math.min(1, raw.x)),
+          y: Math.max(0, Math.min(1, raw.y)),
+          width: Math.max(0.01, Math.min(1 - Math.max(0, Math.min(1, raw.x)), raw.width)),
+          height: Math.max(0.01, Math.min(1 - Math.max(0, Math.min(1, raw.y)), raw.height))
+        }
+      : undefined
+    const image = await backgroundInput.panorama(region)
+    const decoded = nativeImage.createFromBuffer(Buffer.from(image.data, 'base64'))
+    const sized =
+      decoded.getSize().width > 1600
+        ? decoded.resize({ width: 1600, quality: 'good' })
+        : decoded
+    const data = sized.toJPEG(85).toString('base64')
+    const bitmap = sized.toBitmap()
+    const rect = region
+      ? {
+          x: display.bounds.x + region.x * display.bounds.width,
+          y: display.bounds.y + region.y * display.bounds.height,
+          width: region.width * display.bounds.width,
+          height: region.height * display.bounds.height
+        }
+      : {
+          x: display.bounds.x,
+          y: display.bounds.y,
+          width: display.bounds.width,
+          height: display.bounds.height
+        }
+    return {
+      mode: target.mode === 'region' ? 'region' : 'screen',
+      image: { mimeType: 'image/jpeg', data },
+      bitmap,
+      rect,
+      screenWidth: display.bounds.width,
+      screenHeight: display.bounds.height,
+      label: target.mode === 'region' ? '后台屏幕区域' : '后台桌面'
+    }
+  }
+
+  builtinTools.setBackgroundBridge({
+    active: () => flowDesktop?.usesBackgroundInput() === true,
+    input: (action) =>
+      flowDesktop?.usesBackgroundInput()
+        ? flowDesktop.run(action)
+        : flowInput.run(action),
+    screen: () => backgroundCapture({ mode: 'screen' }).then((capture) => capture.image)
   })
+
   const toolRunner = new ToolFlowRunner({
     dataDir: userData,
     getProfile: () => configStore.getActiveProfile(),
@@ -151,8 +217,22 @@ async function bootstrap(): Promise<void> {
     conversations: conversationStore,
     emitChat: (event) => broadcast('chat:event', event),
     notifyConversations: () => broadcast('conversations:changed'),
-    input: flowInput,
-    captureTarget: (target) => screenTargets.capture(target),
+    input: {
+      run: (action) =>
+        flowDesktop?.usesBackgroundInput()
+          ? flowDesktop.run(action)
+          : flowInput.run(action)
+    },
+    captureScreen: () =>
+      flowDesktop?.usesBackgroundInput()
+        ? backgroundCapture({ mode: 'screen' }).then((capture) => capture.image)
+        : Promise.resolve(null),
+    captureTarget: (target) => {
+      if (!flowDesktop?.usesBackgroundInput()) return screenTargets.capture(target)
+      // Window captures already use PrintWindow, which renders cloaked windows.
+      if (target.mode === 'window') return screenTargets.capture(target, { skipFocus: true })
+      return backgroundCapture(target)
+    },
     beforeAction: (isCancelled) =>
       flowDesktop?.beforeAction(isCancelled) ?? Promise.resolve(),
     tools: {
@@ -363,7 +443,7 @@ app.on('before-quit', (event) => {
   universalOverlay?.shutdown()
   universalOverlay = null
   // Restore the user's desktop if a flow is running there.
-  const desktopShutdown = flowDesktop?.end() ?? Promise.resolve()
+  const desktopShutdown = flowDesktop?.end(false) ?? Promise.resolve()
   flowDesktop = null
   flowControl?.hide()
   flowControl?.shutdown()

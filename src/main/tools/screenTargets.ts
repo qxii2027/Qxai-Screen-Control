@@ -66,8 +66,11 @@ export class ScreenTargetService {
     }
   }
 
-  async capture(target: FlowTarget): Promise<CapturedTarget> {
-    if (target.mode === 'window') return this.captureWindow(target)
+  async capture(
+    target: FlowTarget,
+    options: { skipFocus?: boolean } = {}
+  ): Promise<CapturedTarget> {
+    if (target.mode === 'window') return this.captureWindow(target, options.skipFocus === true)
     const display = screen.getPrimaryDisplay()
     const source = await this.capturePrimary()
     const size = source.thumbnail.getSize()
@@ -118,7 +121,7 @@ export class ScreenTargetService {
     }
   }
 
-  private async captureWindow(target: FlowTarget): Promise<CapturedTarget> {
+  private async captureWindow(target: FlowTarget, skipFocus: boolean): Promise<CapturedTarget> {
     const info = await this.desktop.findWindow({
       title: target.windowTitle,
       hwnd: target.windowHwnd
@@ -127,7 +130,7 @@ export class ScreenTargetService {
       const title = target.windowTitle?.trim()
       throw new Error(title ? `未找到窗口「${title}」` : '请先选择一个窗口')
     }
-    if (target.focus !== false) {
+    if (!skipFocus && target.focus !== false) {
       const focused = await this.input.run({ type: 'focus', hwnd: info.hwnd })
       // Foreground activation can be refused by Windows (other desktop, elevated
       // window). PrintWindow may still capture it, so keep going.
