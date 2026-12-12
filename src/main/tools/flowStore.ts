@@ -310,6 +310,7 @@ function normalizeFlow(raw: unknown, index = 0): ToolFlow | null {
     steps,
     ...(graph ? { graph } : {}),
     repeat: Math.round(clampNumber(value.repeat, 1, MAX_REPEAT, 1)),
+    ...(value.runOnNewDesktop === true ? { runOnNewDesktop: true } : {}),
     ...(typeof value.conversationId === 'string' && value.conversationId
       ? { conversationId: value.conversationId }
       : {}),

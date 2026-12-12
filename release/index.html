@@ -35,6 +35,7 @@
       </a>
       <nav class="nav-links" aria-label="主导航">
         <a href="#features">两种流程</a>
+        <a href="#isolate">隔离运行</a>
         <a href="#nodes">节点</a>
         <a href="#safety">安全</a>
         <a href="#download">下载</a>
@@ -57,7 +58,7 @@
       <section class="hero">
         <div class="hero-aura" aria-hidden="true"></div>
         <div class="hero-copy">
-          <p class="eyebrow"><span class="pulse"></span>v1.0.0 · Windows x64 · MIT</p>
+          <p class="eyebrow"><span class="pulse"></span>v1.1.0 · Windows x64 · MIT</p>
           <h1>
             <span class="line"><span>把屏幕操作，</span></span>
             <span class="line"><span>变成一条<em class="mark">可复用的</em></span></span>
@@ -71,7 +72,7 @@
             <a
               class="btn btn-primary"
               id="heroDownload"
-              href="https://github.com/Qxii2027/Qxai-Screen-Control/releases/download/v1.0.0/Qxai-Screen-Control-1.0.0-setup.exe"
+              href="https://github.com/Qxii2027/Qxai-Screen-Control/releases/download/v1.1.0/Qxai-Screen-Control-1.1.0-setup.exe"
             >
               <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
                 <path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M4 17.5V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
@@ -226,6 +227,52 @@
         </div>
       </section>
 
+      <section class="section" id="isolate">
+        <header class="section-head">
+          <p class="kicker">新 · 1.1.0</p>
+          <h2>你的桌面，<br />留给你的工作。</h2>
+          <p class="section-lede">
+            勾选「在新桌面执行」，流程会在独立的 QxAI Task 虚拟桌面中运行。切回自己的桌面时自动化自动暂停，右下角浮条随时可以中断。
+          </p>
+        </header>
+        <div class="isolate-card reveal">
+          <div class="feature-copy">
+            <p class="feature-index">隔离运行 / 随时中断</p>
+            <h3>一键切换到<br />任务桌面。</h3>
+            <p>
+              覆盖层、流程启动的窗口和通用流程指定的目标窗口会一起移动。自动化只在你回到任务桌面时继续，避免合成输入落到你正在使用的桌面。
+            </p>
+            <ul>
+              <li>创建 / 复用 QxAI Task 虚拟桌面</li>
+              <li>切回自己桌面自动暂停，回来后继续</li>
+              <li>右下角可拖动置顶浮条：中断 / 切换桌面</li>
+              <li>流程结束自动回到原桌面</li>
+            </ul>
+          </div>
+          <div class="isolate-visual" aria-hidden="true">
+            <div class="iso-desks">
+              <div class="iso-desk">
+                <span class="iso-label">你的桌面</span>
+                <div class="iso-win"></div>
+                <div class="iso-win is-small"></div>
+              </div>
+              <div class="iso-switch">⇄</div>
+              <div class="iso-desk is-task">
+                <span class="iso-label">QxAI Task</span>
+                <div class="iso-flow"><i></i><i></i><i></i></div>
+              </div>
+            </div>
+            <div class="iso-bar">
+              <span class="iso-dot"></span>
+              <div class="iso-bar-copy"><strong>QxAI 正在执行</strong><span>第 1/2 轮 · 步骤 3/5</span></div>
+              <span class="iso-btn">回我的桌面</span>
+              <span class="iso-btn is-danger">中断</span>
+            </div>
+            <p class="iso-note">切回自己的桌面后，浮条会显示「自动化已暂停」。</p>
+          </div>
+        </div>
+      </section>
+
       <section class="section nodes-section" id="nodes">
         <div class="nodes-copy">
           <p class="kicker">10 种节点 · 足够拆开任何界面操作</p>
@@ -340,7 +387,7 @@
 
       <section class="section download-section" id="download">
         <div class="download-head">
-          <p class="kicker">下载 · v1.0.0</p>
+          <p class="kicker">下载 · v1.1.0</p>
           <h2>把重复的操作<br />交给一条流程。</h2>
           <p class="section-lede">Windows 10 / 11 · x64 · 安装版与便携版内容一致。安装包与校验值通过 GitHub Release 发布。</p>
         </div>
@@ -348,7 +395,7 @@
         <div class="download-grid">
           <a
             class="download-card is-primary"
-            href="https://github.com/Qxii2027/Qxai-Screen-Control/releases/download/v1.0.0/Qxai-Screen-Control-1.0.0-setup.exe"
+            href="https://github.com/Qxii2027/Qxai-Screen-Control/releases/download/v1.1.0/Qxai-Screen-Control-1.1.0-setup.exe"
           >
             <div class="download-top"><span class="download-kind">推荐</span><span class="download-os">Windows x64</span></div>
             <h3>安装版</h3>
@@ -357,7 +404,7 @@
           </a>
           <a
             class="download-card"
-            href="https://github.com/Qxii2027/Qxai-Screen-Control/releases/download/v1.0.0/Qxai-Screen-Control-1.0.0-portable.exe"
+            href="https://github.com/Qxii2027/Qxai-Screen-Control/releases/download/v1.1.0/Qxai-Screen-Control-1.1.0-portable.exe"
           >
             <div class="download-top"><span class="download-kind ghost">便携</span><span class="download-os">Windows x64</span></div>
             <h3>便携版</h3>
@@ -372,8 +419,8 @@
           </a>
           <details class="checksums">
             <summary>SHA-256 校验值</summary>
-            <code>setup &nbsp; 8696499FE1FE736A7F12182B695924680D793307BAA4DCD9A6A9D086F406500F</code>
-            <code>portable &nbsp; 44C0E782E4A4A862A092EB30373A4F147554822158576804D7AABAE6C3A6F9A3</code>
+            <code>setup &nbsp; 5E0FA61F32E3ACAD1D805D4B71B2926498013E2AD532FCD2FE2B4B8E798062FB</code>
+            <code>portable &nbsp; B8D6FFD23666704DEF255E1C972578BD64064F09523746AA54EBDB32402A46FE</code>
           </details>
         </div>
       </section>

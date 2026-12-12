@@ -41,6 +41,7 @@ export function ToolsApp(): React.JSX.Element {
   const [flowName, setFlowName] = useState('')
   const [createdAt, setCreatedAt] = useState(Date.now())
   const [repeat, setRepeat] = useState(1)
+  const [newDesktop, setNewDesktop] = useState(false)
   const [conversations, setConversations] = useState<ConversationSummary[]>([])
   const [targetConversationId, setTargetConversationId] = useState('__new__')
   const [altDown, setAltDown] = useState(false)
@@ -79,6 +80,7 @@ export function ToolsApp(): React.JSX.Element {
       setFlowName(payload.flow.name)
       setCreatedAt(payload.flow.createdAt)
       setRepeat(payload.flow.repeat || 1)
+      setNewDesktop(payload.flow.runOnNewDesktop === true)
       setSaveChecked(true)
       setSaveName(payload.flow.name)
       setTargetConversationId(payload.flow.conversationId || '__new__')
@@ -109,6 +111,7 @@ export function ToolsApp(): React.JSX.Element {
           setFlowName(payload.flow.name)
           setCreatedAt(payload.flow.createdAt)
           setSaveName(payload.flow.name)
+          setNewDesktop(payload.flow.runOnNewDesktop === true)
           if (payload.flow.conversationId) {
             setTargetConversationId(payload.flow.conversationId)
           }
@@ -277,6 +280,7 @@ export function ToolsApp(): React.JSX.Element {
     name: flowName || saveName.trim() || `操作流 ${steps.length} 步`,
     steps,
     repeat: Math.round(clamp(repeat, 1, MAX_REPEAT)),
+    ...(newDesktop ? { runOnNewDesktop: true } : {}),
     ...(conversationId && conversationId !== '__new__' ? { conversationId } : {}),
     createdAt,
     updatedAt: Date.now()
@@ -517,6 +521,7 @@ export function ToolsApp(): React.JSX.Element {
               : ''}
           </span>
           {runState?.label ? <span className="tools-running-label">{runState.label}</span> : null}
+          <span className="tools-running-label">右下角浮条可中断</span>
         </div>
       )}
 
@@ -561,6 +566,20 @@ export function ToolsApp(): React.JSX.Element {
                 }
               />
             </label>
+
+            <label className="tools-check">
+              <input
+                type="checkbox"
+                checked={newDesktop}
+                onChange={(event) => setNewDesktop(event.target.checked)}
+              />
+              在新桌面执行（隔离）
+            </label>
+            {newDesktop ? (
+              <p className="tools-dialog-tip">
+                会创建并切换到「QxAI Task」虚拟桌面，流程启动的窗口都在那里打开。切回你的桌面时自动化自动暂停，右下角按钮可随时切换桌面或中断。
+              </p>
+            ) : null}
 
             {steps.some((step) => step.kind === 'ai') ? (
               <label className="tools-field">

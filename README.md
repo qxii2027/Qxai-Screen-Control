@@ -33,6 +33,18 @@ QxAI Screen Control 换了一个思路：
 
 典型场景：批量录入、固定表单填写、每天点同一套菜单。
 
+### 在新桌面执行
+
+在「开始执行」里勾选 **在新桌面执行（隔离）**，两种操作流都会：
+
+- 创建并切换到名为 `QxAI Task` 的 Windows 虚拟桌面（已存在则复用），把你的覆盖层、流程启动的窗口和通用流程指定的目标窗口移过去；
+- 流程在你的桌面之外运行，你原来的窗口保持原样；
+- 切回自己的桌面时，自动化会在下一次点击 / 按键 / 截图前自动暂停，回到任务桌面后继续，避免合成输入落到你的桌面；
+- 右下角出现一条可拖动、始终置顶的小浮条，显示进度和暂停状态，随时可以 **中断** 或在两个桌面之间切换；
+- 流程结束后自动回到原来的桌面，任务桌面保留给下次使用。
+
+> Windows 的合成输入只会送到当前可见桌面，所以这不是「后台并行」：你在自己桌面时流程会暂停，而不是继续操作另一个看不见的桌面。新桌面执行需要 Windows 11。
+
 ### 全能操作流
 
 ComfyUI 式连线画布，把键鼠动作、AI 读取与判断、循环和并行组合起来。
@@ -85,16 +97,17 @@ flowchart LR
 - 截图、读取窗口等**只读操作**自动执行。
 - 点击、输入、按键、拖动等**会改变电脑状态的操作**默认逐次请求授权；你可以对当前会话选择"始终允许"。
 - 运行中的流程可以随时中止；每一次授权都由你当场决定。
+- 「在新桌面执行」使用随包分发的 VirtualDesktop.exe（MIT，源码在 `resources/virtual-desktop/`）调用 Windows 未公开的虚拟桌面 COM 接口；它不安装驱动、不需要管理员权限，Windows 大版本更新后接口可能失效。
 - 不上传截图或流程到任何第三方服务，除非你自己配置的模型接口需要图片输入。
 
 ## 快速开始
 
-1. 从 [Releases](https://github.com/Qxii2027/Qxai-Screen-Control/releases/latest) 下载 `Qxai-Screen-Control-1.0.0-setup.exe`（安装版）或 `Qxai-Screen-Control-1.0.0-portable.exe`（便携版）。
+1. 从 [Releases](https://github.com/Qxii2027/Qxai-Screen-Control/releases/latest) 下载 `Qxai-Screen-Control-1.1.0-setup.exe`（安装版）或 `Qxai-Screen-Control-1.1.0-portable.exe`（便携版）。
 2. 启动后按 `Alt + Q` 唤起窗口。
 3. 在设置中填入任意 OpenAI 兼容服务的 Base URL、API Key 和模型名称（需要支持图片输入）。
 4. 打开 **Tools**，选择「简易操作流」或「全能操作流」，开始搭建。
 
-系统要求：Windows 10 / 11，x64。
+系统要求：Windows 10 / 11，x64；「在新桌面执行」需要 Windows 11。
 
 ## 从源码运行
 

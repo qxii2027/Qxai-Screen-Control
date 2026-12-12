@@ -1216,3 +1216,131 @@
   color: var(--muted);
   font-size: 10.5px;
 }
+
+/* ---------- Floating run control (separate always-on-top window) ---------- */
+
+.flow-control-root {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: stretch;
+  justify-content: stretch;
+  padding: 0;
+  background: transparent;
+  overflow: hidden;
+}
+
+.flow-control-panel {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 8px 7px 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--surface-2) 92%, transparent);
+  color: var(--text);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+  backdrop-filter: blur(14px);
+  -webkit-app-region: drag;
+}
+
+.flow-control-panel.is-isolated {
+  border-color: color-mix(in srgb, var(--accent) 42%, var(--line-strong));
+}
+
+.flow-control-drag {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  align-self: stretch;
+  cursor: grab;
+  -webkit-app-region: drag;
+  user-select: none;
+}
+
+.flow-control-drag:active {
+  cursor: grabbing;
+}
+
+.flow-control-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--success);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--success) 18%, transparent);
+  animation: tools-pulse 1.2s ease-in-out infinite;
+}
+
+.flow-control-dot.is-paused {
+  background: var(--warning, #d8a13b);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--warning, #d8a13b) 18%, transparent);
+  animation: none;
+}
+
+.flow-control-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  line-height: 1.15;
+}
+
+.flow-control-copy strong {
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.flow-control-copy span {
+  font-size: 10px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.flow-control-actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  -webkit-app-region: no-drag;
+}
+
+.flow-control-btn {
+  height: 30px;
+  padding: 0 9px;
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  background: var(--surface-1);
+  color: var(--text-soft);
+  font-size: 10.5px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.flow-control-btn:hover {
+  color: var(--text);
+  background: var(--surface-hover);
+}
+
+.flow-control-btn.is-danger {
+  border-color: color-mix(in srgb, #e5534b 55%, var(--line-strong));
+  background: color-mix(in srgb, #e5534b 16%, var(--surface-1));
+  color: #ff938c;
+}
+
+.flow-control-btn.is-danger:hover {
+  background: color-mix(in srgb, #e5534b 26%, var(--surface-1));
+}
+
+.flow-control-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}

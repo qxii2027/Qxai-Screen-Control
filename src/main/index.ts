@@ -1,4 +1,4 @@
-import { app, safeStorage, shell } from 'electron'
+import { app, ipcMain, safeStorage, shell } from 'electron'
 import { join } from 'node:path'
 import type { CaptureSelectedPayload } from '@shared/types'
 import { AgentManager } from './agentBackend/manager'
@@ -15,10 +15,13 @@ import { ConfigStore, type SecretCrypto } from './storage/config'
 import { ConversationStore } from './storage/conversations'
 import { streamChatCompletion } from './llm/client'
 import { ToolFlowStore } from './tools/flowStore'
+import { FlowControl } from './tools/flowControl'
+import { FlowDesktopSession } from './tools/flowDesktop'
 import { ToolsOverlay } from './tools/overlay'
 import { ToolFlowRunner } from './tools/runner'
 import { ScreenTargetService } from './tools/screenTargets'
 import { UniversalOverlay } from './tools/universalOverlay'
+import { VirtualDesktopService } from './tools/virtualDesktop'
 import { buildToolCatalog } from './tools/toolCatalog'
 import { AppTray } from './tray'
 import { WindowManager } from './windows'
@@ -38,6 +41,8 @@ let captureOverlay: CaptureOverlay | null = null
 let toolsOverlay: ToolsOverlay | null = null
 let universalOverlay: UniversalOverlay | null = null
 let toolFlowStore: ToolFlowStore | null = null
+let flowControl: FlowControl | null = null
+let flowDesktop: FlowDesktopSession | null = null
 let agentManager: AgentManager | null = null
 /** Capture results waiting for the composer to mount in a fresh window. */
 let pendingCapture: CaptureSelectedPayload | null = null
@@ -127,11 +132,19 @@ async function bootstrap(): Promise<void> {
   toolFlowStore = new ToolFlowStore(join(userData, 'tool-flows.json'))
   const flowInput = new InputController(userData)
   const screenTargets = new ScreenTargetService(desktopContextService, flowInput)
+  const desktopService = new VirtualDesktopService(
+    resourcePath('virtual-desktop/VirtualDesktop.exe')
+  )
+  flowDesktop = new FlowDesktopSession(desktopService, {
+    hwnd: () => flowControl?.hwnd() ?? null,
+    update: (patch) => flowControl?.update(patch)
+  })
   const toolRunner = new ToolFlowRunner({
     dataDir: userData,
     getProfile: () => configStore.getActiveProfile(),
     streamChat: (options) => streamChatCompletion(options),
     onState: (state) => {
+      flowControl?.update(state)
       if (universalOverlay?.isOpen()) universalOverlay.sendRunState(state)
       else toolsOverlay?.sendRunState(state)
     },
@@ -140,6 +153,8 @@ async function bootstrap(): Promise<void> {
     notifyConversations: () => broadcast('conversations:changed'),
     input: flowInput,
     captureTarget: (target) => screenTargets.capture(target),
+    beforeAction: (isCancelled) =>
+      flowDesktop?.beforeAction(isCancelled) ?? Promise.resolve(),
     tools: {
       getTools: () => mcp.getOpenAITools(),
       getBuiltinTools: () => builtinTools.definitions(),
@@ -153,12 +168,34 @@ async function bootstrap(): Promise<void> {
       toolTimeoutMs: () => configStore.get().toolTimeoutMs
     }
   })
+  flowControl = new FlowControl({
+    preloadPath,
+    rendererUrl,
+    onInterrupt: () => {
+      flowDesktop?.abort()
+      toolRunner.cancel()
+    },
+    onToggleDesktop: () => {
+      void flowDesktop?.toggle()
+    }
+  })
+  ipcMain.handle('flow-control:interrupt', () => {
+    flowDesktop?.abort()
+    toolRunner.cancel()
+    return true
+  })
+  ipcMain.handle('flow-control:toggle-desktop', async () => {
+    await flowDesktop?.toggle()
+    return true
+  })
   toolsOverlay = new ToolsOverlay({
     preloadPath,
     rendererUrl,
     dataDir: userData,
     store: toolFlowStore,
     runner: toolRunner,
+    control: flowControl,
+    desktop: flowDesktop,
     onClosed: () => {
       if (!shuttingDown) windows?.showMain()
     }
@@ -169,6 +206,9 @@ async function bootstrap(): Promise<void> {
     dataDir: userData,
     store: toolFlowStore,
     runner: toolRunner,
+    control: flowControl,
+    desktop: flowDesktop,
+    listWindows: () => screenTargets.listWindows(),
     onClosed: () => {
       if (!shuttingDown) windows?.showMain()
     }
@@ -322,6 +362,12 @@ app.on('before-quit', (event) => {
   toolsOverlay = null
   universalOverlay?.shutdown()
   universalOverlay = null
+  // Restore the user's desktop if a flow is running there.
+  const desktopShutdown = flowDesktop?.end() ?? Promise.resolve()
+  flowDesktop = null
+  flowControl?.hide()
+  flowControl?.shutdown()
+  flowControl = null
   toolFlowStore = null
   pendingCapture = null
   void agentManager?.shutdown()
@@ -330,7 +376,7 @@ app.on('before-quit', (event) => {
   tray?.destroy()
   tray = null
   const shutdown = context?.shutdown() ?? Promise.resolve()
-  void shutdown.finally(() => app.quit())
+  void Promise.all([shutdown, desktopShutdown]).finally(() => app.quit())
 })
 
 if (gotLock) {

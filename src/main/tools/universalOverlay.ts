@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import type {
   FlowApprovalDecision,
   FlowApprovalRequest,
+  FlowWindowInfo,
   ToolFlow,
   ToolsDonePayload,
   ToolsInitPayload,
@@ -13,6 +14,8 @@ import { AltWatcher } from './altWatcher'
 import { shouldIgnoreMouse } from './overlayInput'
 import type { ToolFlowRunner } from './runner'
 import type { ToolFlowStore } from './flowStore'
+import type { FlowControl } from './flowControl'
+import type { FlowDesktopSession } from './flowDesktop'
 
 interface UniversalOverlayOptions {
   preloadPath: string
@@ -20,6 +23,9 @@ interface UniversalOverlayOptions {
   dataDir: string
   store: ToolFlowStore
   runner: ToolFlowRunner
+  control: FlowControl
+  desktop: FlowDesktopSession
+  listWindows?: () => Promise<FlowWindowInfo[]>
   onClosed: () => void
 }
 
@@ -222,10 +228,38 @@ export class UniversalOverlay {
         }
       }
     }
+    const isolate = payload.runOnNewDesktop ?? flow.runOnNewDesktop === true
     this.running = true
     this.applyMouseIgnore()
-    this.send('flow:run-begin', flow)
+    this.options.control.update({
+      running: true,
+      isolated: isolate,
+      paused: false,
+      onAutomation: false,
+      round: 0,
+      totalRounds: 0,
+      step: 0,
+      totalSteps: 0,
+      label: isolate ? '正在准备任务桌面…' : '正在执行…'
+    })
+    let isolated = false
     try {
+      if (isolate) {
+        const targets = await this.isolationTargets(flow)
+        const begun = await this.options.desktop.begin({
+          overlayHwnd: this.hwnd(),
+          targetHwnds: targets
+        })
+        if (!begun.ok) {
+          this.running = false
+          this.applyMouseIgnore()
+          this.options.control.update({ running: false })
+          return { ok: false, error: begun.error }
+        }
+        isolated = true
+        this.options.control.update({ label: '执行中' })
+      }
+      this.send('flow:run-begin', flow)
       await this.options.runner.runGraph(flow, payload.repeat)
       if (saved) {
         try {
@@ -246,6 +280,53 @@ export class UniversalOverlay {
       this.applyMouseIgnore()
       this.send('flow:done', { ok: false, error: message, flow } satisfies ToolsDonePayload)
       return { ok: false, error: message }
+    } finally {
+      if (isolated) await this.options.desktop.end()
+      this.running = false
+      this.setEditMode(true)
+      this.applyMouseIgnore()
+      this.options.control.update({ running: false })
+    }
+  }
+
+  /** Window handles the graph explicitly targets; moved to the task desktop. */
+  private async isolationTargets(flow: ToolFlow): Promise<string[]> {
+    const nodes = flow.graph?.nodes ?? []
+    const handles = new Set<string>()
+    const titles: string[] = []
+    for (const node of nodes) {
+      const target = node.target
+      if (!target || target.mode !== 'window') continue
+      if (target.windowHwnd && target.windowHwnd > 0) {
+        handles.add(String(Math.round(target.windowHwnd)))
+      } else if (target.windowTitle?.trim()) {
+        titles.push(target.windowTitle.trim())
+      }
+    }
+    if (titles.length > 0 && this.options.listWindows) {
+      try {
+        const windows = await this.options.listWindows()
+        for (const title of titles) {
+          const match = windows.find((window) => window.title.includes(title))
+          if (match?.hwnd) handles.add(String(match.hwnd))
+        }
+      } catch {
+        // The title may belong to a window that is already gone.
+      }
+    }
+    return [...handles]
+  }
+
+  /** Native handle of the overlay window, used to move it to the task desktop. */
+  hwnd(): string | null {
+    const win = this.win
+    if (!win || win.isDestroyed()) return null
+    try {
+      const handle = win.getNativeWindowHandle()
+      if (handle.length >= 8) return handle.readBigUInt64LE(0).toString()
+      return String(handle.readUInt32LE(0))
+    } catch {
+      return null
     }
   }
 

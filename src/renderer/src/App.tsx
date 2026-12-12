@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { AppConfig, AppState } from '@shared/types'
 import { CaptureApp } from './CaptureApp'
 import { FlowApp } from './FlowApp'
+import { FlowControlApp } from './FlowControlApp'
 import { ToolsApp } from './ToolsApp'
 import { ChatView } from './components/ChatView'
 import { ConversationList } from './components/ConversationList'
@@ -238,6 +239,9 @@ function useUiTheme(): void {
 export default function App(): React.JSX.Element {
   useUiTheme()
   const params = new URLSearchParams(window.location.search)
+  const isFlowControl =
+    window.qxai?.mode === 'flowControl' || params.get('window') === 'flowControl'
+  if (isFlowControl) return <FlowControlApp />
   const isCapture = window.qxai?.mode === 'capture' || params.get('window') === 'capture'
   if (isCapture) return <CaptureApp />
   const isFlow = window.qxai?.mode === 'flow' || params.get('window') === 'flow'

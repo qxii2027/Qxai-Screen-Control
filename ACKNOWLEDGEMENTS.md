@@ -17,6 +17,7 @@ QxAI Screen Control 能运行起来，依靠的是下面这些开源项目与开
 | react-markdown | 渲染模型返回的 Markdown | MIT | https://github.com/remarkjs/react-markdown |
 | remark-gfm | Markdown 表格、任务列表等 GFM 语法 | MIT | https://github.com/remarkjs/remark-gfm |
 | unified / remark / micromark 生态 | Markdown 解析（上述包的依赖） | MIT | https://github.com/remarkjs |
+| MScholtes/VirtualDesktop v1.21 | 操作流「在新桌面执行」的 Windows 虚拟桌面封装；随包分发裁剪编译的 `VirtualDesktop.exe`，并新增 `/Watch` 命令 | MIT | https://github.com/MScholtes/VirtualDesktop |
 
 ## 工具集成（通过 MCP 启动的外部服务）
 

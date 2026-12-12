@@ -31,7 +31,7 @@ python -m http.server 8080 -d release
 
 更新 `index.html` 中以下内容：
 
-1. 顶部 `v1.0.0` 徽标与下载区的版本号；
+1. 顶部 `v1.1.0` 徽标与下载区的版本号；
 2. 两个下载卡片的 Release 资源链接（`releases/download/vX.Y.Z/...`）；
 3. `SHA-256 校验值` 区块；
 4. 如文件名变化，同时更新链接中的文件名。

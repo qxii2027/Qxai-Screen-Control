@@ -390,6 +390,7 @@ export function FlowApp(): React.JSX.Element {
   const [flowName, setFlowName] = useState('')
   const [createdAt, setCreatedAt] = useState(Date.now())
   const [repeat, setRepeat] = useState(1)
+  const [newDesktop, setNewDesktop] = useState(false)
   const [conversations, setConversations] = useState<ConversationSummary[]>([])
   const [conversationId, setConversationId] = useState('__new__')
   const [dialog, setDialog] = useState(false)
@@ -465,6 +466,7 @@ export function FlowApp(): React.JSX.Element {
       setFlowName(payload.flow.name)
       setCreatedAt(payload.flow.createdAt)
       setRepeat(payload.flow.repeat || 1)
+      setNewDesktop(payload.flow.runOnNewDesktop === true)
       setConversationId(payload.flow.conversationId || '__new__')
       setSaveChecked(true)
       setSaveName(payload.flow.name)
@@ -512,6 +514,7 @@ export function FlowApp(): React.JSX.Element {
           setFlowName(payload.flow.name)
           setCreatedAt(payload.flow.createdAt)
           setSaveName(payload.flow.name)
+          setNewDesktop(payload.flow.runOnNewDesktop === true)
           if (payload.flow.conversationId) setConversationId(payload.flow.conversationId)
         }
         void loadConversations()
@@ -982,6 +985,7 @@ export function FlowApp(): React.JSX.Element {
     steps: [],
     graph: { nodes, edges, viewport } satisfies UniversalGraph,
     repeat: Math.round(clamp(repeat, 1, MAX_REPEAT)),
+    ...(newDesktop ? { runOnNewDesktop: true } : {}),
     ...(conversation && conversation !== '__new__' ? { conversationId: conversation } : {}),
     createdAt,
     updatedAt: Date.now()
@@ -1698,7 +1702,7 @@ export function FlowApp(): React.JSX.Element {
             {runState
               ? ` · 第 ${runState.round}/${runState.totalRounds} 轮 · 步骤 ${runState.step}/${runState.totalSteps}`
               : ''}
-            {' · 按 Esc 停止'}
+            {' · 右下角浮条可中断'}
           </span>
           {runState?.label ? <span className="flow-running-label">{runState.label}</span> : null}
         </div>
@@ -2084,6 +2088,20 @@ export function FlowApp(): React.JSX.Element {
                 }
               />
             </label>
+
+            <label className="flow-check">
+              <input
+                type="checkbox"
+                checked={newDesktop}
+                onChange={(event) => setNewDesktop(event.target.checked)}
+              />
+              在新桌面执行（隔离）
+            </label>
+            {newDesktop ? (
+              <p className="flow-hint">
+                会创建并切换到「QxAI Task」虚拟桌面，流程启动或指定的窗口会移过去。切回你的桌面时自动化自动暂停，右下角浮条可随时切换桌面或中断。
+              </p>
+            ) : null}
 
             {hasAiNode ? (
               <label className="flow-field">

@@ -61,6 +61,8 @@ export interface ToolFlowRunnerDeps {
   captureScreen?: () => Promise<ToolImage | null>
   /** Captures the screen/window/region an AI or diff node targets. */
   captureTarget?: (target: FlowTarget) => Promise<CapturedTarget>
+  /** Waits until it is safe to inject input (e.g. the automation desktop is active). */
+  beforeAction?: (isCancelled: () => boolean) => Promise<void>
   tools?: ToolFlowToolDeps
 }
 
@@ -212,6 +214,16 @@ export class ToolFlowRunner {
     this.aborted = true
   }
 
+  isCancelled(): boolean {
+    return this.cancelled || this.aborted
+  }
+
+  /** Blocks input/capture until the caller says it is safe. */
+  private async gate(): Promise<void> {
+    if (this.isCancelled()) return
+    await this.deps.beforeAction?.(() => this.isCancelled())
+  }
+
   async run(flow: ToolFlow, repeat: number): Promise<void> {
     if (this.running) throw new Error('已有操作流正在执行')
     const steps = flow.steps.filter((step) => step.kind === 'click' || step.kind === 'ai')
@@ -228,7 +240,7 @@ export class ToolFlowRunner {
           if (this.cancelled) return
           const step = steps[index]
           const wait = index === 0 ? Math.max(300, step.delayMs) : Math.max(0, step.delayMs)
-          if (wait > 0) await sleep(wait)
+          if (wait > 0) await this.wait(wait)
           if (this.cancelled) return
 
           const position = `${Math.round(step.x * 100)}%, ${Math.round(step.y * 100)}%`
@@ -608,6 +620,8 @@ export class ToolFlowRunner {
     label: string,
     action: () => Promise<T>
   ): Promise<T | typeof SKIPPED> {
+    await this.gate()
+    if (this.cancelled || this.aborted) return SKIPPED
     if (!this.conflictPolicy) return action()
     if (this.controlLocked) {
       if (this.conflictPolicy === 'abort') {
@@ -655,6 +669,8 @@ export class ToolFlowRunner {
     }
     const target = this.targetForNode(node, fallbackMode)
     const label = target.mode === 'window' ? '窗口' : target.mode === 'region' ? '区域' : '屏幕'
+    await this.gate()
+    if (this.isCancelled()) return null
     report(`正在读取${label}画面…`)
     try {
       return await capture(target)
@@ -692,6 +708,8 @@ export class ToolFlowRunner {
     let baseline: Buffer | null = null
     report('差异观察：正在读取初始画面…')
     while (!this.cancelled && !this.aborted) {
+      await this.gate()
+      if (this.isCancelled()) return ''
       let frame: CapturedTarget
       try {
         frame = await capture(target)
@@ -754,16 +772,22 @@ export class ToolFlowRunner {
   }
 
   private async click(step: ToolFlowStep): Promise<void> {
+    await this.gate()
+    if (this.isCancelled()) return
     const result = await this.input.run({ type: 'click', x: step.x, y: step.y })
     if (result.text.startsWith('输入操作失败')) throw new Error(result.text)
   }
 
   private async type(text: string): Promise<void> {
+    await this.gate()
+    if (this.isCancelled()) return
     const result = await this.input.run({ type: 'type', text })
     if (result.text.startsWith('输入操作失败')) throw new Error(result.text)
   }
 
   private async pressEnter(): Promise<void> {
+    await this.gate()
+    if (this.isCancelled()) return
     const result = await this.input.run({ type: 'key', keys: 'enter' })
     if (result.text.startsWith('输入操作失败')) throw new Error(result.text)
   }
@@ -811,6 +835,8 @@ export class ToolFlowRunner {
     })
 
     const capture = this.deps.captureScreen ?? capturePrimaryScreen
+    await this.gate()
+    if (this.isCancelled()) return ''
     const image = config.screenshot !== false ? await capture() : null
     const userParts: LLMContentPart[] = [{ type: 'text', text: userText }]
     if (image) {

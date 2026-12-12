@@ -10,6 +10,7 @@ import type {
   FileAttachment,
   FlowApprovalDecision,
   FlowApprovalRequest,
+  FlowControlState,
   FlowWindowInfo,
   McpServerConfig,
   McpServerStatus,
@@ -64,8 +65,14 @@ export interface QxaiToolsApi {
   deleteFlow: (id: string) => Promise<void>
 }
 
+export interface QxaiFlowControlApi {
+  onState: (callback: (state: FlowControlState) => void) => () => void
+  interrupt: () => Promise<boolean>
+  toggleDesktop: () => Promise<boolean>
+}
+
 export interface QxaiApi {
-  mode: 'main' | 'pill' | 'capture' | 'tools' | 'flow'
+  mode: 'main' | 'pill' | 'capture' | 'tools' | 'flow' | 'flowControl'
   chat: {
     send: (
       conversationId: string,
@@ -111,6 +118,7 @@ export interface QxaiApi {
   }
   tools: QxaiToolsApi
   flow: QxaiFlowApi
+  flowControl: QxaiFlowControlApi
   config: {
     get: () => Promise<AppConfig>
     save: (patch: Partial<AppConfig>) => Promise<AppConfig>

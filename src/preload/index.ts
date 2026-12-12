@@ -1,6 +1,6 @@
 import { contextBridge, ipcRenderer, webUtils } from 'electron'
 import type { QxaiApi } from './api'
-import type { ApprovalDecision } from '@shared/types'
+import type { ApprovalDecision, FlowControlState } from '@shared/types'
 
 function subscribe<T>(channel: string, callback: (payload: T) => void): () => void {
   const listener = (_event: Electron.IpcRendererEvent, payload: T): void => callback(payload)
@@ -22,17 +22,20 @@ const isPill = process.argv.includes('--qxai-window=pill')
 const isCapture = process.argv.includes('--qxai-window=capture')
 const isTools = process.argv.includes('--qxai-window=tools')
 const isFlow = process.argv.includes('--qxai-window=flow')
+const isFlowControl = process.argv.includes('--qxai-window=flowControl')
 
 const api: QxaiApi = {
-  mode: isFlow
-    ? 'flow'
-    : isTools
-      ? 'tools'
-      : isCapture
-        ? 'capture'
-        : isPill
-          ? 'pill'
-          : 'main',
+  mode: isFlowControl
+    ? 'flowControl'
+    : isFlow
+      ? 'flow'
+      : isTools
+        ? 'tools'
+        : isCapture
+          ? 'capture'
+          : isPill
+            ? 'pill'
+            : 'main',
   chat: {
     send: (conversationId, text, images, files) =>
       ipcRenderer.invoke('chat:send', conversationId, text, images, files),
@@ -111,6 +114,12 @@ const api: QxaiApi = {
     close: () => ipcRenderer.invoke('flow:close'),
     catalog: () => ipcRenderer.invoke('flow:catalog'),
     windows: () => ipcRenderer.invoke('flow:windows')
+  },
+  flowControl: {
+    onState: (callback: (state: FlowControlState) => void) =>
+      subscribe('flow-control:state', callback),
+    interrupt: () => ipcRenderer.invoke('flow-control:interrupt'),
+    toggleDesktop: () => ipcRenderer.invoke('flow-control:toggle-desktop')
   },
   config: {
     get: () => ipcRenderer.invoke('config:get'),

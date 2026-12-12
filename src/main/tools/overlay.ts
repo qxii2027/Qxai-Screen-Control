@@ -11,6 +11,8 @@ import type {
 import { AltWatcher } from './altWatcher'
 import type { ToolFlowRunner } from './runner'
 import type { ToolFlowStore } from './flowStore'
+import type { FlowControl } from './flowControl'
+import type { FlowDesktopSession } from './flowDesktop'
 
 interface ToolsOverlayOptions {
   preloadPath: string
@@ -18,6 +20,8 @@ interface ToolsOverlayOptions {
   dataDir: string
   store: ToolFlowStore
   runner: ToolFlowRunner
+  control: FlowControl
+  desktop: FlowDesktopSession
   onClosed: () => void
   log?: (line: string) => void
 }
@@ -219,10 +223,34 @@ export class ToolsOverlay {
         }
       }
     }
+    const isolate = payload.runOnNewDesktop ?? flow.runOnNewDesktop === true
     this.running = true
     this.applyMouseIgnore()
-    this.send('tools:run-begin', flow)
+    this.options.control.update({
+      running: true,
+      isolated: isolate,
+      paused: false,
+      onAutomation: false,
+      round: 0,
+      totalRounds: 0,
+      step: 0,
+      totalSteps: 0,
+      label: isolate ? '正在准备任务桌面…' : '正在执行…'
+    })
+    let isolated = false
     try {
+      if (isolate) {
+        const begun = await this.options.desktop.begin({ overlayHwnd: this.hwnd() })
+        if (!begun.ok) {
+          this.running = false
+          this.applyMouseIgnore()
+          this.options.control.update({ running: false })
+          return { ok: false, error: begun.error }
+        }
+        isolated = true
+        this.options.control.update({ label: '执行中' })
+      }
+      this.send('tools:run-begin', flow)
       await this.options.runner.run(flow, payload.repeat)
       if (saved) {
         // The runner may have created a conversation for AI steps; keep the
@@ -243,6 +271,24 @@ export class ToolsOverlay {
       this.applyMouseIgnore()
       this.send('tools:done', { ok: false, error: message, flow } satisfies ToolsDonePayload)
       return { ok: false, error: message }
+    } finally {
+      if (isolated) await this.options.desktop.end()
+      this.running = false
+      this.applyMouseIgnore()
+      this.options.control.update({ running: false })
+    }
+  }
+
+  /** Native handle of the overlay window, used to move it to the task desktop. */
+  hwnd(): string | null {
+    const win = this.win
+    if (!win || win.isDestroyed()) return null
+    try {
+      const handle = win.getNativeWindowHandle()
+      if (handle.length >= 8) return handle.readBigUInt64LE(0).toString()
+      return String(handle.readUInt32LE(0))
+    } catch {
+      return null
     }
   }
 

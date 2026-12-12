@@ -218,6 +218,8 @@ export interface ToolFlow {
   steps: ToolFlowStep[]
   graph?: UniversalGraph
   repeat: number
+  /** Run on a separate Windows virtual desktop so the user can keep working. */
+  runOnNewDesktop?: boolean
   /** Chat conversation that receives AI-write prompts and answers. */
   conversationId?: string
   createdAt: number
@@ -236,6 +238,8 @@ export interface ToolsRunPayload {
   repeat: number
   /** Save or update the flow before running. */
   save: { name: string } | null
+  /** Overrides the flow's stored "run on a new desktop" option. */
+  runOnNewDesktop?: boolean
 }
 
 export interface ToolsRunState {
@@ -245,6 +249,22 @@ export interface ToolsRunState {
   step: number
   totalSteps: number
   label: string
+}
+
+/** State shown in the small always-on-top run control window. */
+export interface FlowControlState {
+  running: boolean
+  /** Whether the flow runs on the separate automation desktop. */
+  isolated: boolean
+  /** The user switched back, so input is paused until they return. */
+  paused: boolean
+  /** The active virtual desktop is the automation desktop. */
+  onAutomation: boolean
+  label: string
+  round: number
+  totalRounds: number
+  step: number
+  totalSteps: number
 }
 
 export interface ToolsZone {
