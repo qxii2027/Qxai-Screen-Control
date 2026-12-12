@@ -24,4 +24,9 @@ v1.2.0 把「在新桌面执行」改为 **后台隔离执行**。勾选后：
 - `Qxai-Screen-Control-1.2.0-setup.exe`（安装版）
 - `Qxai-Screen-Control-1.2.0-portable.exe`（便携版）
 
-SHA-256 见下方资产说明。
+SHA-256：
+
+```
+setup    ACE445970FCDFD97FECDF91E92A35040E34CEC8F6713B56DDC170583493403C8
+portable 987081BCC17D08347FE30C8252574B862BB1C1B3CD8EE32E40F53673CA1DDF73
+```
