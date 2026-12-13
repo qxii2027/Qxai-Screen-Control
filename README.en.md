@@ -145,6 +145,10 @@ Electron · React · TypeScript · electron-vite · OpenAI-compatible Chat Compl
 - [ ] Run recording and step-by-step replay
 - [ ] More screen understanding (OCR, element detection)
 
+## Community
+
+This project is shared and discussed in the [LINUX DO](https://linux.do) community.
+
 ## License
 
 [MIT](LICENSE)

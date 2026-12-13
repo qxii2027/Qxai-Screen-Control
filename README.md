@@ -145,6 +145,10 @@ Electron · React · TypeScript · electron-vite · OpenAI 兼容 Chat Completio
 - [ ] 运行录像与逐步回放
 - [ ] 更多屏幕理解能力（OCR、元素检测）
 
+## 社区
+
+本项目在 [LINUX DO](https://linux.do) 社区分享与讨论。感谢社区提供的交流环境。
+
 ## 许可
 
 [MIT](LICENSE)
