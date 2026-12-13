@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { CaptureInitPayload, CaptureRect } from '@shared/types'
+import { useI18n } from './i18n'
 
 function normalizeRect(
   start: { x: number; y: number },
@@ -15,6 +16,7 @@ function normalizeRect(
 
 /** Alt+W frozen-screenshot overlay with multi-region selection. */
 export function CaptureApp(): React.JSX.Element {
+  const { t } = useI18n()
   const [init, setInit] = useState<CaptureInitPayload | null>(null)
   const [selections, setSelections] = useState<CaptureRect[]>([])
   const [start, setStart] = useState<{ x: number; y: number } | null>(null)
@@ -185,25 +187,27 @@ export function CaptureApp(): React.JSX.Element {
       <div className="capture-toolbar" onPointerDown={(event) => event.stopPropagation()}>
         <span className="capture-toolbar-text">
           {selections.length > 0
-            ? `已选 ${selections.length} 处`
-            : '拖动框选屏幕区域，可连续选择多处'}
+            ? t('已选 {n} 处', { n: selections.length })
+            : t('拖动框选屏幕区域，可连续选择多处')}
         </span>
-        <span className="capture-toolbar-tip">右键删除 · Enter 完成 · Esc 取消</span>
+        <span className="capture-toolbar-tip">
+          {t('右键删除 · Enter 完成 · Esc 取消')}
+        </span>
         <button
           type="button"
           className="capture-button ghost"
           disabled={selections.length === 0}
-          title="添加截图并打开批注"
+          title={t('添加截图并打开批注')}
           onClick={() => confirm(true)}
         >
-          批注
+          {t('批注')}
         </button>
         <button
           type="button"
           className="capture-button ghost"
           onClick={cancel}
         >
-          取消
+          {t('取消')}
         </button>
         <button
           type="button"
@@ -211,7 +215,7 @@ export function CaptureApp(): React.JSX.Element {
           disabled={selections.length === 0}
           onClick={() => confirm(false)}
         >
-          完成
+          {t('完成')}
         </button>
       </div>
     </div>

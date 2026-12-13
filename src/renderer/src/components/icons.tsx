@@ -44,6 +44,17 @@ export function ToolsIcon(props: IconProps): React.JSX.Element {
   )
 }
 
+export function FlowIcon(props: IconProps): React.JSX.Element {
+  return (
+    <svg {...base(props)}>
+      <rect x="3" y="4" width="7" height="5.2" rx="1.5" />
+      <rect x="14" y="4" width="7" height="5.2" rx="1.5" />
+      <rect x="8.5" y="15" width="7" height="5.2" rx="1.5" />
+      <path d="M10 6.6h4M6.5 9.2v7.6a1 1 0 0 0 1 1H8.5M17.5 9.2v2.3a1 1 0 0 1-1 1h-4" />
+    </svg>
+  )
+}
+
 export function SettingsIcon(props: IconProps): React.JSX.Element {
   return (
     <svg {...base(props)}>

@@ -46,6 +46,20 @@ function MainApp(): React.JSX.Element {
     void window.qxai.config.save({ windowPinned: next })
   }
 
+  const openFlows = (): void => {
+    setHistoryOpen(false)
+    setToolsOpen(true)
+  }
+
+  const newFlow = (kind: 'simple' | 'universal'): void => {
+    setHistoryOpen(false)
+    if (kind === 'universal') {
+      void window.qxai.flow.open(undefined, 'edit')
+    } else {
+      void window.qxai.tools.open(undefined, 'edit')
+    }
+  }
+
   useEffect(() => {
     const shell = shellRef.current
     if (!shell) return
@@ -164,10 +178,7 @@ function MainApp(): React.JSX.Element {
           void chat.newConversation()
         }}
         onToggleHistory={() => setHistoryOpen((value) => !value)}
-        onOpenTools={() => {
-          setHistoryOpen(false)
-          setToolsOpen(true)
-        }}
+        onOpenFlows={openFlows}
         onOpenSettings={() => {
           setHistoryOpen(false)
           setSettingsOpen(true)
@@ -202,6 +213,8 @@ function MainApp(): React.JSX.Element {
         onStop={() => void chat.stop()}
         onRespond={(id, decision) => void chat.respond(id, decision)}
         onOpenSettings={() => setSettingsOpen(true)}
+        onOpenFlows={openFlows}
+        onNewFlow={newFlow}
         onDismissError={chat.dismissError}
       />
       {toolsOpen ? <ToolsPanel onClose={() => setToolsOpen(false)} /> : null}

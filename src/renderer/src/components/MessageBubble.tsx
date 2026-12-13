@@ -5,6 +5,7 @@ import { CheckIcon, CopyIcon } from './icons'
 import { ToolCallCard } from './ToolCallCard'
 import { ContextMenu, type ContextMenuItem } from './ContextMenu'
 import { dur, gsap, springSnappy, useGSAP } from '../lib/motion'
+import { useI18n } from '../i18n'
 import secretaryAvatar from '../assets/secretary-avatar.png'
 
 interface MessageBubbleProps {
@@ -18,6 +19,7 @@ export const MessageBubble = memo(function MessageBubble({
   streaming,
   onQuote
 }: MessageBubbleProps): React.JSX.Element {
+  const { t } = useI18n()
   const [copied, setCopied] = useState(false)
   const [menu, setMenu] = useState<{ x: number; y: number; selection: string } | null>(null)
   const ref = useRef<HTMLDivElement>(null)
@@ -55,9 +57,15 @@ export const MessageBubble = memo(function MessageBubble({
     const parts: string[] = []
     if (message.content.trim()) parts.push(message.content.trim())
     if (message.role === 'user') {
-      if (message.images?.length) parts.push(`[图片 × ${message.images.length}]`)
+      if (message.images?.length) {
+        parts.push(t('[图片 × {n}]', { n: message.images.length }))
+      }
       if (message.files?.length) {
-        parts.push(`[附件：${message.files.map((file) => file.name).join('、')}]`)
+        parts.push(
+          t('[附件：{names}]', {
+            names: message.files.map((file) => file.name).join(t('、'))
+          })
+        )
       }
     }
     return parts.join('\n')
@@ -84,20 +92,20 @@ export const MessageBubble = memo(function MessageBubble({
         ...(menu.selection
           ? [
               {
-                label: '引用选中内容',
-                hint: '引用',
+                label: t('引用选中内容'),
+                hint: t('引用'),
                 onSelect: () => onQuote?.(role, menu.selection)
               }
             ]
           : []),
         {
-          label: '引用整条消息',
+          label: t('引用整条消息'),
           onSelect: () => {
             const body = quoteText()
             if (body) onQuote?.(role, body)
           }
         },
-        { label: '复制文本', onSelect: () => void copy() }
+        { label: t('复制文本'), onSelect: () => void copy() }
       ]
     : []
   const menuNode = menu ? (
@@ -117,7 +125,7 @@ export const MessageBubble = memo(function MessageBubble({
                 <img
                   key={`${message.id}-image-${index}`}
                   src={`data:${image.mimeType};base64,${image.data}`}
-                  alt={`附件 ${index + 1}`}
+                  alt={t('附件 {n}', { n: index + 1 })}
                 />
               ))}
             </div>
@@ -158,7 +166,7 @@ export const MessageBubble = memo(function MessageBubble({
         {empty && streaming ? (
           <div className="thinking">
             <span className="thinking-orb" />
-            <span className="thinking-text">正在思考</span>
+            <span className="thinking-text">{t('正在思考')}</span>
             <span className="thinking-dots">
               <i />
               <i />
@@ -166,7 +174,7 @@ export const MessageBubble = memo(function MessageBubble({
             </span>
           </div>
         ) : null}
-        {empty && !streaming ? <div className="assistant-empty">（无内容）</div> : null}
+        {empty && !streaming ? <div className="assistant-empty">{t('（无内容）')}</div> : null}
         {message.toolCalls && message.toolCalls.length > 0 ? (
           <div className="tool-list">
             {message.toolCalls.map((call) => (
@@ -174,11 +182,13 @@ export const MessageBubble = memo(function MessageBubble({
             ))}
           </div>
         ) : null}
-        {message.aborted ? <div className="message-note">已中止</div> : null}
-        {message.error ? <div className="message-note error">出错：{message.error}</div> : null}
+        {message.aborted ? <div className="message-note">{t('已中止')}</div> : null}
+        {message.error ? (
+          <div className="message-note error">{t('出错：{error}', { error: message.error })}</div>
+        ) : null}
         {message.content && !streaming ? (
           <div className="message-actions">
-            <button type="button" className="icon-button small" title="复制" onClick={copy}>
+            <button type="button" className="icon-button small" title={t('复制')} onClick={copy}>
               {copied ? <CheckIcon width={14} height={14} /> : <CopyIcon width={14} height={14} />}
             </button>
           </div>

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { ToolImage } from '@shared/types'
+import { useI18n } from '../i18n'
 
 type AnnotatorTool = 'pen' | 'arrow' | 'rect' | 'text'
 
@@ -167,6 +168,7 @@ export function ImageAnnotator({
   onCancel,
   onApply
 }: ImageAnnotatorProps): React.JSX.Element {
+  const { t } = useI18n()
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const textInputRef = useRef<HTMLInputElement | null>(null)
   const draftRef = useRef<Annotation | null>(null)
@@ -380,17 +382,22 @@ export function ImageAnnotator({
 
   return createPortal(
     <div className="annotator-backdrop">
-      <div className="annotator-panel" role="dialog" aria-modal="true" aria-label="批注图片">
+      <div
+        className="annotator-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-label={t('批注图片')}
+      >
         <div className="annotator-head">
-          <span className="annotator-title">批注图片</span>
-          <div className="annotator-tools" role="group" aria-label="批注工具">
+          <span className="annotator-title">{t('批注图片')}</span>
+          <div className="annotator-tools" role="group" aria-label={t('批注工具')}>
             {tools.map((item) => (
               <button
                 key={item.id}
                 type="button"
                 className={`annotator-tool ${tool === item.id ? 'active' : ''}`}
-                title={TOOL_LABELS[item.id]}
-                aria-label={TOOL_LABELS[item.id]}
+                title={t(TOOL_LABELS[item.id])}
+                aria-label={t(TOOL_LABELS[item.id])}
                 aria-pressed={tool === item.id}
                 onClick={() => {
                   if (textDraftRef.current) commitText()
@@ -401,15 +408,15 @@ export function ImageAnnotator({
               </button>
             ))}
           </div>
-          <div className="annotator-colors" role="group" aria-label="颜色">
+          <div className="annotator-colors" role="group" aria-label={t('颜色')}>
             {COLORS.map((value) => (
               <button
                 key={value}
                 type="button"
                 className={`annotator-color ${color === value ? 'active' : ''}`}
                 style={{ background: value }}
-                title={`颜色 ${value}`}
-                aria-label={`颜色 ${value}`}
+                title={t('颜色 {value}', { value })}
+                aria-label={t('颜色 {value}', { value })}
                 aria-pressed={color === value}
                 onClick={() => setColor(value)}
               />
@@ -419,8 +426,8 @@ export function ImageAnnotator({
             <button
               type="button"
               className="annotator-tool"
-              title="撤销 (Ctrl+Z)"
-              aria-label="撤销"
+              title={t('撤销 (Ctrl+Z)')}
+              aria-label={t('撤销')}
               disabled={annotations.length === 0}
               onClick={undo}
             >
@@ -429,8 +436,8 @@ export function ImageAnnotator({
             <button
               type="button"
               className="annotator-tool"
-              title="清空批注"
-              aria-label="清空批注"
+              title={t('清空批注')}
+              aria-label={t('清空批注')}
               disabled={annotations.length === 0}
               onClick={() => setAnnotations([])}
             >
@@ -457,11 +464,11 @@ export function ImageAnnotator({
         <div className="annotator-foot">
           <span className="annotator-hint">
             {tool === 'text'
-              ? '点击图片放置文字，Enter 确认'
-              : '在图片上拖动绘制 · Ctrl+Z 撤销 · Esc 取消'}
+              ? t('点击图片放置文字，Enter 确认')
+              : t('在图片上拖动绘制 · Ctrl+Z 撤销 · Esc 取消')}
           </span>
           <button type="button" className="btn btn-ghost tiny" onClick={onCancel}>
-            取消
+            {t('取消')}
           </button>
           <button
             type="button"
@@ -469,7 +476,7 @@ export function ImageAnnotator({
             disabled={annotations.length === 0}
             onClick={apply}
           >
-            应用批注
+            {t('应用批注')}
           </button>
         </div>
       </div>
@@ -479,7 +486,7 @@ export function ImageAnnotator({
           className="annotator-text-input"
           style={{ left: textDraft.screenX, top: textDraft.screenY }}
           value={textDraft.value}
-          placeholder="输入文字，Enter 确认"
+          placeholder={t('输入文字，Enter 确认')}
           onChange={(event) => {
             const current = textDraftRef.current
             if (!current) return

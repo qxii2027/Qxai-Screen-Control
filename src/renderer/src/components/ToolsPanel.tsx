@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { ToolFlow } from '@shared/types'
 import { CloseIcon, PencilIcon, RefreshIcon, TrashIcon } from './icons'
+import { useI18n } from '../i18n'
 
 interface ToolsPanelProps {
   onClose: () => void
@@ -45,7 +46,13 @@ type PanelView = 'home' | ToolKind
 
 const TOOL_INFO: Record<
   ToolKind,
-  { title: string; subtitle: string; description: string; icon: React.JSX.Element }
+  {
+    title: string
+    subtitle: string
+    description: string
+    icon: React.JSX.Element
+    recommended?: boolean
+  }
 > = {
   simple: {
     title: '简易操作流',
@@ -59,12 +66,16 @@ const TOOL_INFO: Record<
     subtitle: '连线节点 · 按键 / 输入 / 鼠标 / AI 工具',
     description:
       'ComfyUI 式连线工作流：按键、输入文字、左/右键点击与拖动、让 AI 使用指定工具；按 Alt 切换编辑与正常操作。',
-    icon: <UniversalIcon />
+    icon: <UniversalIcon />,
+    recommended: true
   }
 }
 
+const TOOL_ORDER: ToolKind[] = ['universal', 'simple']
+
 /** Tools selection page with second-level saved-flow lists. */
 export function ToolsPanel({ onClose }: ToolsPanelProps): React.JSX.Element {
+  const { t } = useI18n()
   const [flows, setFlows] = useState<ToolFlow[]>([])
   const [loading, setLoading] = useState(true)
   const [view, setView] = useState<PanelView>('home')
@@ -125,7 +136,7 @@ export function ToolsPanel({ onClose }: ToolsPanelProps): React.JSX.Element {
     if (opened) {
       onClose()
     } else {
-      setNotice('工具界面已经打开了')
+      setNotice(t('工具界面已经打开了'))
     }
   }
 
@@ -146,29 +157,29 @@ export function ToolsPanel({ onClose }: ToolsPanelProps): React.JSX.Element {
         if (event.target === event.currentTarget) onClose()
       }}
     >
-      <div className="tools-panel" role="dialog" aria-label="Tools">
+      <div className="tools-panel" role="dialog" aria-label={t('操作流')}>
         <div className="tools-panel-head">
           <div className="tools-panel-title-row">
             {view !== 'home' ? (
               <button
                 type="button"
                 className="tools-back"
-                title="返回工具列表"
+                title={t('返回')}
                 onClick={() => setView('home')}
               >
                 ←
               </button>
             ) : null}
             <div>
-              <h2>{view === 'home' ? 'Tools' : TOOL_INFO[view].title}</h2>
+              <h2>{view === 'home' ? t('操作流') : t(TOOL_INFO[view].title)}</h2>
               <span>
                 {view === 'home'
-                  ? '选择一个工具，保存的内容在下一级菜单'
-                  : TOOL_INFO[view].subtitle}
+                  ? t('选择一种操作流，或打开已保存的流程')
+                  : t(TOOL_INFO[view].subtitle)}
               </span>
             </div>
           </div>
-          <button type="button" className="icon-button" title="关闭" onClick={onClose}>
+          <button type="button" className="icon-button" title={t('关闭')} onClick={onClose}>
             <CloseIcon width={17} height={17} />
           </button>
         </div>
@@ -176,27 +187,32 @@ export function ToolsPanel({ onClose }: ToolsPanelProps): React.JSX.Element {
         {view === 'home' ? (
           <div className="tools-panel-body">
             <div className="tools-tool-grid">
-              {(Object.keys(TOOL_INFO) as ToolKind[]).map((kind) => {
+              {TOOL_ORDER.map((kind) => {
                 const info = TOOL_INFO[kind]
                 return (
                   <button
                     key={kind}
                     type="button"
-                    className="tools-tool-card tools-tool-card-button"
+                    className={`tools-tool-card tools-tool-card-button ${info.recommended ? 'is-recommended' : ''}`}
                     onClick={() => setView(kind)}
                   >
                     <div className="tools-tool-icon">{info.icon}</div>
                     <div className="tools-tool-info">
-                      <strong>{info.title}</strong>
-                      <span>{info.description}</span>
-                      <small>{counts[kind]} 个已保存操作流</small>
+                      <div className="tools-tool-title-row">
+                        <strong>{t(info.title)}</strong>
+                        {info.recommended ? (
+                          <span className="tools-tool-badge">{t('推荐')}</span>
+                        ) : null}
+                      </div>
+                      <span>{t(info.description)}</span>
+                      <small>{t('{n} 个已保存操作流', { n: counts[kind] })}</small>
                     </div>
                   </button>
                 )
               })}
             </div>
             <div className="tools-panel-foot">
-              选择工具后可以新建 / 查看内容；已保存的操作流在下一级菜单里管理。
+              {t('选择工具后可以新建 / 查看内容；已保存的操作流在下一级菜单里管理。')}
             </div>
           </div>
         ) : (
@@ -207,12 +223,12 @@ export function ToolsPanel({ onClose }: ToolsPanelProps): React.JSX.Element {
                 className="btn btn-primary tiny"
                 onClick={() => void openTool(view, 'edit')}
               >
-                新建{TOOL_INFO[view].title}
+                {t('新建{n}', { n: t(TOOL_INFO[view].title) })}
               </button>
               <button
                 type="button"
                 className="icon-button small"
-                title="刷新"
+                title={t('刷新')}
                 onClick={() => void refresh()}
               >
                 <RefreshIcon width={14} height={14} />
@@ -220,15 +236,17 @@ export function ToolsPanel({ onClose }: ToolsPanelProps): React.JSX.Element {
             </div>
 
             <div className="tools-saved-head">
-              <span>已保存的操作流</span>
-              <span>{visibleFlows.length} 个</span>
+              <span>{t('已保存的操作流')}</span>
+              <span>{t('{n} 个', { n: visibleFlows.length })}</span>
             </div>
 
             {loading ? (
-              <div className="tools-saved-empty">正在读取…</div>
+              <div className="tools-saved-empty">{t('正在读取…')}</div>
             ) : visibleFlows.length === 0 ? (
               <div className="tools-saved-empty">
-                还没有保存的操作流。新建并在完成时勾选“保存此操作流”即可在这里看到。
+                {t(
+                  '还没有保存的操作流。新建并在完成时勾选“保存此操作流”即可在这里看到。'
+                )}
               </div>
             ) : (
               <div className="tools-saved-list">
@@ -238,9 +256,10 @@ export function ToolsPanel({ onClose }: ToolsPanelProps): React.JSX.Element {
                       <strong>{flow.name}</strong>
                       <span>
                         {flow.kind === 'universal'
-                          ? `${flow.graph?.nodes.length ?? 0} 个节点`
-                          : `${flow.steps.length} 个节点`}{' '}
-                        · 默认重复 {flow.repeat || 1} 次 · {formatDate(flow.updatedAt)}
+                          ? t('{n} 个节点', { n: flow.graph?.nodes.length ?? 0 })
+                          : t('{n} 个节点', { n: flow.steps.length })}{' '}
+                        · {t('默认重复 {n} 次', { n: flow.repeat || 1 })} ·{' '}
+                        {formatDate(flow.updatedAt)}
                       </span>
                     </div>
                     <div className="tools-saved-actions">
@@ -249,7 +268,7 @@ export function ToolsPanel({ onClose }: ToolsPanelProps): React.JSX.Element {
                         className="tools-mini-btn primary"
                         onClick={() => void openTool(view, 'use', flow.id)}
                       >
-                        使用
+                        {t('使用')}
                       </button>
                       <button
                         type="button"
@@ -257,7 +276,7 @@ export function ToolsPanel({ onClose }: ToolsPanelProps): React.JSX.Element {
                         onClick={() => void openTool(view, 'edit', flow.id)}
                       >
                         <PencilIcon width={13} height={13} />
-                        编辑
+                        {t('编辑')}
                       </button>
                       <button
                         type="button"
@@ -268,7 +287,7 @@ export function ToolsPanel({ onClose }: ToolsPanelProps): React.JSX.Element {
                         onClick={() => void remove(flow)}
                       >
                         <TrashIcon width={13} height={13} />
-                        {deleting === flow.id ? '确认删除' : '删除'}
+                        {deleting === flow.id ? t('确认删除') : t('删除')}
                       </button>
                     </div>
                   </div>
@@ -276,7 +295,7 @@ export function ToolsPanel({ onClose }: ToolsPanelProps): React.JSX.Element {
               </div>
             )}
 
-            {notice ? <div className="tools-panel-notice">{notice}</div> : null}
+            {notice ? <div className="tools-panel-notice">{t(notice)}</div> : null}
           </div>
         )}
       </div>

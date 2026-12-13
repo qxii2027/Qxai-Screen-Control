@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ThinkingLevel } from '@shared/types'
+import { useI18n } from '../i18n'
 
 const LEVELS: ThinkingLevel[] = ['low', 'medium', 'high']
 const LABELS: Record<ThinkingLevel, string> = { low: '低', medium: '中', high: '高' }
@@ -27,6 +28,7 @@ export function ThinkingSlider({
   onChange,
   onCommit
 }: ThinkingSliderProps): React.JSX.Element {
+  const { t } = useI18n()
   const trackRef = useRef<HTMLDivElement | null>(null)
   const pendingRef = useRef<ThinkingLevel>(value)
   const draggingRef = useRef(false)
@@ -113,18 +115,18 @@ export function ThinkingSlider({
   }
 
   return (
-    <span className="composer-thinking" title={`思考等级：${LABELS[value]}（${HINTS[value]}）`}>
-      <span className="thinking-name">思考</span>
+    <span className="composer-thinking" title={t('思考等级：{level}（{hint}）', { level: t(LABELS[value]), hint: t(HINTS[value]) })}>
+      <span className="thinking-name">{t('思考')}</span>
       <span
         ref={trackRef}
         className={`thinking-slider thinking-${value} ${dragging ? 'is-dragging' : ''}`}
         role="slider"
         tabIndex={0}
-        aria-label="思考等级"
+        aria-label={t('思考等级')}
         aria-valuemin={0}
         aria-valuemax={LEVELS.length - 1}
         aria-valuenow={index}
-        aria-valuetext={LABELS[value]}
+        aria-valuetext={t(LABELS[value])}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
@@ -138,7 +140,7 @@ export function ThinkingSlider({
             className={`thinking-option ${level === value ? 'active' : ''}`}
             aria-hidden
           >
-            {LABELS[level]}
+            {t(LABELS[level])}
           </span>
         ))}
       </span>

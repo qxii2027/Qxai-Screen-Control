@@ -12,14 +12,20 @@
     <meta property="og:title" content="QxAI Screen Control" />
     <meta property="og:description" content="把屏幕操作，变成一条可复用的 AI 操作流。" />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://github.com/Qxii2027/Qxai-Screen-Control" />
+    <meta property="og:url" content="https://qxai-screen-control.pages.dev/" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:locale:alternate" content="en_US" />
     <meta property="og:image" content="./assets/icon.png?v=2" />
     <meta name="twitter:card" content="summary" />
+    <link rel="canonical" href="https://qxai-screen-control.pages.dev/" />
+    <link rel="alternate" hreflang="zh-CN" href="https://qxai-screen-control.pages.dev/?lang=zh" />
+    <link rel="alternate" hreflang="en" href="https://qxai-screen-control.pages.dev/?lang=en" />
     <link rel="icon" type="image/png" href="./assets/icon-256.png?v=2" />
     <link rel="manifest" href="./site.webmanifest" />
     <link rel="stylesheet" href="./styles.css" />
     <script src="./vendor/gsap.min.js" defer></script>
     <script src="./vendor/ScrollTrigger.min.js" defer></script>
+    <script src="./i18n.js" defer></script>
     <script src="./main.js" defer></script>
   </head>
   <body>
@@ -41,6 +47,7 @@
         <a href="#download">下载</a>
       </nav>
       <div class="nav-actions">
+        <button class="lang-toggle" id="langToggle" type="button" aria-label="Switch language">EN</button>
         <a class="nav-gh" href="https://github.com/Qxii2027/Qxai-Screen-Control" target="_blank" rel="noreferrer">
           <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
             <path

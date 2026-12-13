@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import type { McpServerConfig, McpServerStatus } from '@shared/types'
 import { MCP_PRESETS, presetToServer, type McpPreset } from '@shared/mcpPresets'
 import { Field, Notice, Toggle, errorMessage } from './controls'
+import { useI18n } from '../../i18n'
 
 const STATE_LABELS: Record<string, string> = {
   connecting: '连接中',
@@ -15,6 +16,7 @@ interface McpSettingsProps {
 }
 
 export function McpSettings({ onOpenDataDir }: McpSettingsProps): React.JSX.Element {
+  const { t } = useI18n()
   const [statuses, setStatuses] = useState<McpServerStatus[]>([])
   const [editing, setEditing] = useState<McpServerConfig | null>(null)
   const [isNew, setIsNew] = useState(false)
@@ -63,7 +65,7 @@ export function McpSettings({ onOpenDataDir }: McpSettingsProps): React.JSX.Elem
   const save = async (): Promise<void> => {
     if (!editing) return
     if (!editing.command.trim()) {
-      setNotice({ kind: 'error', text: '启动命令不能为空' })
+      setNotice({ kind: 'error', text: t('启动命令不能为空') })
       return
     }
     setBusy(true)
@@ -71,7 +73,7 @@ export function McpSettings({ onOpenDataDir }: McpSettingsProps): React.JSX.Elem
     try {
       await window.qxai.mcp.upsert({ ...editing, name: editing.name.trim() || editing.command })
       setEditing(null)
-      setNotice({ kind: 'success', text: '已保存，MCP 服务器正在重启' })
+      setNotice({ kind: 'success', text: t('已保存，MCP 服务器正在重启') })
       await refresh()
     } catch (error) {
       setNotice({ kind: 'error', text: errorMessage(error) })
@@ -102,15 +104,18 @@ export function McpSettings({ onOpenDataDir }: McpSettingsProps): React.JSX.Elem
       if (existing) {
         setEditing(structuredClone(existing))
         setIsNew(false)
-        setNotice({ kind: 'success', text: `${preset.name} 已存在，请在编辑中检查配置` })
+        setNotice({
+          kind: 'success',
+          text: t('{name} 已存在，请在编辑中检查配置', { name: t(preset.name) })
+        })
         return
       }
       await window.qxai.mcp.upsert(presetToServer(preset))
       setNotice({
         kind: 'success',
         text: preset.requiresKey
-          ? `已添加 ${preset.name}，请在环境变量中填写 API Key`
-          : `已添加 ${preset.name}，正在连接`
+          ? t('已添加 {name}，请在环境变量中填写 API Key', { name: t(preset.name) })
+          : t('已添加 {name}，正在连接', { name: t(preset.name) })
       })
       await refresh()
       if (preset.requiresKey) {
@@ -144,20 +149,24 @@ export function McpSettings({ onOpenDataDir }: McpSettingsProps): React.JSX.Elem
     return (
       <div className="settings-body mcp-form">
         <div className="mcp-form-head">
-          <span>{isNew ? '添加 MCP 服务器' : `编辑：${editing.name || editing.command}`}</span>
+          <span>
+            {isNew
+              ? t('添加 MCP 服务器')
+              : t('编辑：{name}', { name: editing.name || editing.command })}
+          </span>
           <button type="button" className="mini" onClick={() => setEditing(null)}>
-            返回列表
+            {t('返回列表')}
           </button>
         </div>
         <div className="form-grid">
-          <Field label="名称" hint="用于区分服务器">
+          <Field label={t('名称')} hint={t('用于区分服务器')}>
             <input
               value={editing.name}
               placeholder="desktop-commander"
               onChange={(event) => setEditing({ ...editing, name: event.target.value })}
             />
           </Field>
-          <Field label="启动命令" hint="如 npx、node、python">
+          <Field label={t('启动命令')} hint={t('如 npx、node、python')}>
             <input
               value={editing.command}
               placeholder="npx"
@@ -166,7 +175,7 @@ export function McpSettings({ onOpenDataDir }: McpSettingsProps): React.JSX.Elem
             />
           </Field>
         </div>
-        <Field label="参数" hint="每行一个参数">
+        <Field label={t('参数')} hint={t('每行一个参数')}>
           <textarea
             rows={4}
             value={editing.args.join('\n')}
@@ -180,7 +189,10 @@ export function McpSettings({ onOpenDataDir }: McpSettingsProps): React.JSX.Elem
             }
           />
         </Field>
-        <Field label="环境变量" hint="每行 KEY=VALUE；API Key / Token 会使用系统加密保存">
+        <Field
+          label={t('环境变量')}
+          hint={t('每行 KEY=VALUE；API Key / Token 会使用系统加密保存')}
+        >
           <textarea
             rows={3}
             value={Object.entries(editing.env)
@@ -198,27 +210,27 @@ export function McpSettings({ onOpenDataDir }: McpSettingsProps): React.JSX.Elem
             }}
           />
         </Field>
-        <Field label="工作目录" hint="留空则使用 Windows 桌面文件夹">
+        <Field label={t('工作目录')} hint={t('留空则使用 Windows 桌面文件夹')}>
           <input
             value={editing.cwd ?? ''}
             spellCheck={false}
-            placeholder="C:\\Users\\你的用户名\\Desktop"
+            placeholder="C:\\Users\\your-name\\Desktop"
             onChange={(event) => setEditing({ ...editing, cwd: event.target.value })}
           />
         </Field>
         <Toggle
           checked={editing.enabled}
-          label="启用此服务器"
-          hint="保存后立即连接并发现工具"
+          label={t('启用此服务器')}
+          hint={t('保存后立即连接并发现工具')}
           onChange={(enabled) => setEditing({ ...editing, enabled })}
         />
         {notice ? <Notice kind={notice.kind}>{notice.text}</Notice> : null}
         <div className="form-actions">
           <button type="button" className="btn btn-primary" disabled={busy} onClick={save}>
-            保存
+            {t('保存')}
           </button>
           <button type="button" className="btn btn-ghost" onClick={() => setEditing(null)}>
-            取消
+            {t('取消')}
           </button>
         </div>
       </div>
@@ -229,23 +241,23 @@ export function McpSettings({ onOpenDataDir }: McpSettingsProps): React.JSX.Elem
     <div className="settings-body mcp-list">
       <div className="mcp-head">
         <div>
-          <strong>MCP 服务器</strong>
-          <span className="mcp-sub">为 AI 提供电脑操作与网络搜索工具（stdio）</span>
+          <strong>{t('MCP 服务器')}</strong>
+          <span className="mcp-sub">{t('为 AI 提供电脑操作与网络搜索工具（stdio）')}</span>
         </div>
         <div className="mcp-head-actions">
           <button type="button" className="mini" onClick={onOpenDataDir}>
-            打开数据目录
+            {t('打开数据目录')}
           </button>
           <button type="button" className="btn btn-primary tiny" onClick={startNew}>
-            添加服务器
+            {t('添加服务器')}
           </button>
         </div>
       </div>
       {notice ? <Notice kind={notice.kind}>{notice.text}</Notice> : null}
       <div className="mcp-presets">
         <div className="mcp-presets-head">
-          <strong>推荐 · 网络搜索</strong>
-          <span>第三方开源 MCP，在本机通过 npx 运行</span>
+          <strong>{t('推荐 · 网络搜索')}</strong>
+          <span>{t('第三方开源 MCP，在本机通过 npx 运行')}</span>
         </div>
         <div className="mcp-preset-grid">
           {MCP_PRESETS.map((preset) => (
@@ -256,29 +268,30 @@ export function McpSettings({ onOpenDataDir }: McpSettingsProps): React.JSX.Elem
               disabled={busy}
               onClick={() => void addPreset(preset)}
             >
-              <span className="mcp-preset-name">{preset.name}</span>
-              <span className="mcp-preset-desc">{preset.description}</span>
+              <span className="mcp-preset-name">{t(preset.name)}</span>
+              <span className="mcp-preset-desc">{t(preset.description)}</span>
               <span className={`mcp-preset-badge ${preset.requiresKey ? 'key' : 'free'}`}>
-                {preset.requiresKey ? '需要 Key' : '无需 Key'}
+                {preset.requiresKey ? t('需要 Key') : t('无需 Key')}
               </span>
             </button>
           ))}
         </div>
         <p className="mcp-presets-foot">
-          无需 Key 的服务开箱可用。需要 Key 的服务添加后会自动打开编辑，请在环境变量中填写对应
-          Key；保存时会使用系统加密。
+          {t('无需 Key 的服务开箱可用。需要 Key 的服务添加后会自动打开编辑，请在环境变量中填写对应 Key；保存时会使用系统加密。')}
         </p>
       </div>
       {statuses.length === 0 ? (
-        <div className="mcp-empty">还没有配置 MCP 服务器。</div>
+        <div className="mcp-empty">{t('还没有配置 MCP 服务器。')}</div>
       ) : null}
       {statuses.map((status) => (
         <div key={status.id} className={`mcp-card state-${status.state}`}>
           <div className="mcp-card-head">
             <span className="mcp-state-dot" />
-            <span className="mcp-name">{status.name}</span>
-            <span className={`mcp-chip ${status.state}`}>{STATE_LABELS[status.state] ?? status.state}</span>
-            <span className="mcp-tools">{status.toolCount} 个工具</span>
+            <span className="mcp-name">{t(status.name)}</span>
+            <span className={`mcp-chip ${status.state}`}>
+              {t(STATE_LABELS[status.state] ?? status.state)}
+            </span>
+            <span className="mcp-tools">{t('{n} 个工具', { n: status.toolCount })}</span>
             <div className="mcp-actions">
               <button
                 type="button"
@@ -286,18 +299,18 @@ export function McpSettings({ onOpenDataDir }: McpSettingsProps): React.JSX.Elem
                 disabled={busy || status.state === 'disabled'}
                 onClick={() => void restart(status.id)}
               >
-                重启
+                {t('重启')}
               </button>
               <button type="button" className="mini" disabled={busy} onClick={() => void startEdit(status)}>
-                编辑
+                {t('编辑')}
               </button>
               {deletingId === status.id ? (
                 <>
                   <button type="button" className="mini danger" onClick={() => void remove(status.id)}>
-                    确认删除
+                    {t('确认删除')}
                   </button>
                   <button type="button" className="mini" onClick={() => setDeletingId(null)}>
-                    取消
+                    {t('取消')}
                   </button>
                 </>
               ) : (
@@ -307,7 +320,7 @@ export function McpSettings({ onOpenDataDir }: McpSettingsProps): React.JSX.Elem
                   disabled={busy}
                   onClick={() => setDeletingId(status.id)}
                 >
-                  删除
+                  {t('删除')}
                 </button>
               )}
             </div>
@@ -315,7 +328,7 @@ export function McpSettings({ onOpenDataDir }: McpSettingsProps): React.JSX.Elem
           {status.error ? <div className="mcp-error">{status.error}</div> : null}
           {status.tools.length > 0 ? (
             <details className="mcp-details">
-              <summary>已发现工具</summary>
+              <summary>{t('已发现工具')}</summary>
               <div className="mcp-tool-names">
                 {status.tools.map((tool) => (
                   <code key={tool.namespacedName}>{tool.name}</code>
@@ -325,7 +338,7 @@ export function McpSettings({ onOpenDataDir }: McpSettingsProps): React.JSX.Elem
           ) : null}
           {status.logs.length > 0 ? (
             <details className="mcp-details">
-              <summary>日志</summary>
+              <summary>{t('日志')}</summary>
               <pre className="mcp-logs">{status.logs.join('\n')}</pre>
             </details>
           ) : null}

@@ -229,6 +229,34 @@ ol {
   background: rgba(185, 133, 92, 0.08);
 }
 
+.lang-toggle {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--ink-soft);
+  background: rgba(255, 252, 246, 0.32);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  min-width: 44px;
+  padding: 7px 9px;
+  cursor: pointer;
+  transition:
+    color 0.25s ease,
+    border-color 0.25s ease,
+    background 0.25s ease;
+}
+
+.lang-toggle:hover {
+  color: var(--caramel-deep);
+  border-color: var(--caramel);
+  background: rgba(255, 252, 246, 0.7);
+}
+
+:root[lang='en'] .hero h1 {
+  font-size: clamp(38px, 4.55vw, 64px);
+  letter-spacing: -0.042em;
+}
+
 /* ---------- buttons ---------- */
 
 .btn {

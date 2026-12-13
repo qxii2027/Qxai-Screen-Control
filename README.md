@@ -1,12 +1,14 @@
 # QxAI Screen Control
 
+[中文](README.md) · [English](README.en.md)
+
 > 把重复的屏幕操作，变成一条可复用的 AI 操作流。
 
 QxAI Screen Control 是一个面向 Windows 的桌面自动化工具。它不只会在聊天框里回答问题：它能**截取屏幕、找到窗口、移动鼠标、点击、输入、按键**，还能在流程里加入 **AI 判断**，让同一套操作适应不同的界面状态。
 
 你只需要把一次操作拆成节点、连成流程，之后一键运行。
 
-[下载最新版](https://github.com/Qxii2027/Qxai-Screen-Control/releases/latest) · [反馈问题](https://github.com/Qxii2027/Qxai-Screen-Control/issues)
+[下载最新版](https://github.com/Qxii2027/Qxai-Screen-Control/releases/latest) · [发布页](https://qxai-screen-control.pages.dev/) · [反馈问题](https://github.com/Qxii2027/Qxai-Screen-Control/issues)
 
 ---
 
@@ -105,7 +107,7 @@ flowchart LR
 1. 从 [Releases](https://github.com/Qxii2027/Qxai-Screen-Control/releases/latest) 下载 `Qxai-Screen-Control-1.2.0-setup.exe`（安装版）或 `Qxai-Screen-Control-1.2.0-portable.exe`（便携版）。
 2. 启动后按 `Alt + Q` 唤起窗口。
 3. 在设置中填入任意 OpenAI 兼容服务的 Base URL、API Key 和模型名称（需要支持图片输入）。
-4. 打开 **Tools**，选择「简易操作流」或「全能操作流」，开始搭建。
+4. 点击标题栏的 **操作流**，选择「简易操作流」或「全能操作流」，开始搭建。
 
 系统要求：Windows 10 / 11，x64；「后台隔离执行」需要 Windows 11。
 

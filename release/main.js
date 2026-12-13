@@ -3,6 +3,12 @@
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const hasGsap = typeof window.gsap !== 'undefined'
   const root = document.documentElement
+  const I18N = window.QXAI_I18N
+  const T = (key, fallback) => {
+    if (!I18N) return fallback
+    const value = I18N.t(key)
+    return value === key && fallback ? fallback : value
+  }
 
   if (!hasGsap) {
     root.classList.add('no-motion')
@@ -28,7 +34,7 @@
     document.querySelectorAll('.node').forEach((n) => n.classList.remove('is-active'))
     document.querySelectorAll('#demoSteps li').forEach((el) => el.classList.add('is-done'))
     const demoStatus = document.getElementById('demoStatus')
-    if (demoStatus) demoStatus.textContent = '完成 · 日报已保存，流程结束'
+    if (demoStatus) demoStatus.textContent = T('demo.status5', '完成 · 日报已保存，流程结束')
     return
   }
 
@@ -113,11 +119,12 @@
       { left: '67%', top: '69%' }
     ]
     const logs = [
-      '窗口 AI 正在读取界面…',
-      'AI 判断：今天还没填 → 打开新建',
-      '正在生成 40 字进展说明…',
-      '等待保存完成…'
+      ['hero.log0', '窗口 AI 正在读取界面…'],
+      ['hero.log1', 'AI 判断：今天还没填 → 打开新建'],
+      ['hero.log2', '正在生成 40 字进展说明…'],
+      ['hero.log3', '等待保存完成…']
     ]
+    const logAt = (index) => T(logs[index][0], logs[index][1])
 
     const activate = (index, log) => {
       heroNodes.forEach((node, i) => node.classList.toggle('is-active', i === index))
@@ -127,19 +134,19 @@
     const loop = gsap.timeline({ repeat: -1, repeatDelay: 1.8, delay: 2.2 })
     loop
       .call(() => {
-        activate(0, logs[0])
+        activate(0, logAt(0))
         gsap.set(progress, { width: '0%' })
         gsap.set(cursor, positions[0])
       })
       .to(cursor, { ...positions[1], duration: 0.85, ease: 'power2.inOut' }, 0.25)
-      .call(() => activate(1, logs[1]), null, 1.05)
+      .call(() => activate(1, logAt(1)), null, 1.05)
       .to(cursor, { ...positions[2], duration: 0.95, ease: 'power2.inOut' }, 1.55)
-      .call(() => activate(2, logs[2]), null, 2.45)
+      .call(() => activate(2, logAt(2)), null, 2.45)
       .to(cursor, { ...positions[3], duration: 0.85, ease: 'power2.inOut' }, 3.0)
-      .call(() => activate(3, logs[3]), null, 3.8)
+      .call(() => activate(3, logAt(3)), null, 3.8)
       .to(progress, { width: '100%', duration: 0.75, ease: 'power1.inOut' }, 4.0)
       .call(() => {
-        logText.textContent = '完成 · 用时 6.2 秒'
+        logText.textContent = T('hero.logDone', '完成 · 用时 6.2 秒')
       })
       .to({}, { duration: 1.6 })
   }
@@ -245,22 +252,26 @@
       steps.forEach((el) => el.classList.remove('is-active', 'is-done'))
       fakeBtn.classList.remove('is-clicked')
       if (targetSave) targetSave.classList.remove('is-saved')
-      if (saveLabel) saveLabel.textContent = '自动保存已开启'
+      if (saveLabel) saveLabel.textContent = T('demo.saveReady', '自动保存已开启')
       gsap.set(scanline, { y: 0, autoAlpha: 0 })
       demo = gsap.timeline({ paused: true, repeat: -1, repeatDelay: 2.6 })
       demo
-        .call(() => setStep(0, '窗口 AI · 正在读取界面…'))
+        .call(() => setStep(0, T('demo.status0', '窗口 AI · 正在读取界面…')))
         .set(scanline, { autoAlpha: 1 }, 0.05)
         .fromTo(scanline, { y: 0 }, { y: '330%', duration: 1.1, ease: 'power1.inOut' }, 0.05)
         .to(scanline, { autoAlpha: 0, duration: 0.25 }, 1.0)
-        .call(() => setStep(1, 'AI 判断 · 尚未填写，进入新建'), null, 1.5)
-        .call(() => setStep(2, '鼠标 · 点击「新建日报」'), null, 2.7)
+        .call(() => setStep(1, T('demo.status1', 'AI 判断 · 尚未填写，进入新建')), null, 1.5)
+        .call(() => setStep(2, T('demo.status2', '鼠标 · 点击「新建日报」')), null, 2.7)
         .call(() => fakeBtn.classList.add('is-clicked'), null, 3.0)
         .call(() => fakeBtn.classList.remove('is-clicked'), null, 3.45)
-        .call(() => setStep(3, 'AI 撰写 · 根据今天的工作生成进展'), null, 3.8)
+        .call(
+          () => setStep(3, T('demo.status3', 'AI 撰写 · 根据今天的工作生成进展')),
+          null,
+          3.8
+        )
         .call(() => {
-          setStep(4, '差异观察 · 等待保存完成')
-          if (saveLabel) saveLabel.textContent = '等待保存…'
+          setStep(4, T('demo.status4', '差异观察 · 等待保存完成'))
+          if (saveLabel) saveLabel.textContent = T('demo.saveWait', '等待保存…')
         }, null, 5.2)
         .set(scanline, { autoAlpha: 1, y: 0 }, 5.35)
         .fromTo(scanline, { y: 0 }, { y: '330%', duration: 1.0, ease: 'power1.inOut' }, 5.35)
@@ -270,9 +281,9 @@
             el.classList.remove('is-active')
             el.classList.add('is-done')
           })
-          status.textContent = '完成 · 日报已保存，流程结束'
+          status.textContent = T('demo.status5', '完成 · 日报已保存，流程结束')
           if (targetSave) targetSave.classList.add('is-saved')
-          if (saveLabel) saveLabel.textContent = '已保存 09:31'
+          if (saveLabel) saveLabel.textContent = T('demo.saveDone', '已保存 09:31')
         }, null, 6.55)
         .to({}, { duration: 1.6 })
       return demo
@@ -303,7 +314,7 @@
         build()
         if (shown) demo.play()
         else demo.progress(0.001).pause()
-        status.textContent = '准备运行…'
+        status.textContent = T('demo.ready', '准备运行…')
       })
     }
   }
@@ -317,7 +328,7 @@
       approve.dataset.busy = '1'
       const label = approve.textContent
       approve.classList.add('is-pressed')
-      approve.textContent = '已允许 ✓'
+      approve.textContent = T('approval.allowed', '已允许 ✓')
       gsap.fromTo(
         approve,
         { scale: 0.97 },
@@ -339,6 +350,32 @@
       gsap.fromTo(card, { x: -4 }, { x: 0, duration: 0.45, ease: 'elastic.out(1, 0.3)' })
     })
   }
+
+  /* ---------------- live language switch ---------------- */
+
+  document.addEventListener('qxai:lang', () => {
+    const logEl = document.querySelector('#heroLog .log-text')
+    if (logEl) logEl.textContent = T('hero.log0', '窗口 AI 正在读取界面…')
+
+    if (status) {
+      const active = steps.findIndex((el) => el.classList.contains('is-active'))
+      const allDone =
+        steps.length > 0 && steps.every((el) => el.classList.contains('is-done'))
+      if (allDone) status.textContent = T('demo.status5')
+      else if (active >= 0) status.textContent = T('demo.status' + active)
+      else status.textContent = T('demo.ready', '准备运行…')
+    }
+
+    if (saveLabel && targetSave) {
+      saveLabel.textContent = targetSave.classList.contains('is-saved')
+        ? T('demo.saveDone', '已保存 09:31')
+        : T('demo.saveReady', '自动保存已开启')
+    }
+
+    if (approve && approve.dataset.busy !== '1') {
+      approve.textContent = T('approval.allow', '允许一次')
+    }
+  })
 
   /* ---------------- font/paint refresh ---------------- */
 

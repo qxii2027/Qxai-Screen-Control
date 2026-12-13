@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
 import type { FlowControlState } from '@shared/types'
+import { useI18n } from './i18n'
 
 /**
  * The small bottom-right run bar. It lives in its own non-activating window so
  * it never takes focus from the app the flow is operating.
  */
 export function FlowControlApp(): React.JSX.Element {
+  const { t } = useI18n()
   const [state, setState] = useState<FlowControlState | null>(null)
   const [stopped, setStopped] = useState(false)
 
@@ -22,15 +24,20 @@ export function FlowControlApp(): React.JSX.Element {
   const paused = state?.paused === true
   const progress =
     state && state.totalRounds > 0
-      ? `第 ${state.round}/${state.totalRounds} 轮 · 步骤 ${state.step}/${state.totalSteps}`
+      ? t('第 {round}/{rounds} 轮 · 步骤 {step}/{steps}', {
+          round: state.round,
+          rounds: state.totalRounds,
+          step: state.step,
+          steps: state.totalSteps
+        })
       : ''
   const detail = paused
-    ? '切回工作桌面后继续'
+    ? t('切回工作桌面后继续')
     : progress
       ? progress
       : state?.label && state.label !== '执行中'
-        ? state.label
-        : '执行中'
+        ? t(state.label)
+        : t('执行中')
 
   const interrupt = (): void => {
     if (stopped) return
@@ -46,9 +53,13 @@ export function FlowControlApp(): React.JSX.Element {
             <span className={`flow-control-dot ${paused ? 'is-paused' : ''}`} />
             <div className="flow-control-copy">
               <strong>
-                {paused ? '自动化已暂停' : isolated ? 'QxAI 后台执行中' : 'QxAI 正在执行'}
+                {paused
+                  ? t('自动化已暂停')
+                  : isolated
+                    ? t('QxAI 后台执行中')
+                    : t('QxAI 正在执行')}
               </strong>
-              <span>{stopped ? '正在中断…' : detail}</span>
+              <span>{stopped ? t('正在中断…') : detail}</span>
             </div>
           </div>
           <div className="flow-control-actions">
@@ -56,10 +67,10 @@ export function FlowControlApp(): React.JSX.Element {
               <button
                 type="button"
                 className="flow-control-btn"
-                title="在我的新桌面和运行任务的原桌面之间切换"
+                title={t('在我的新桌面和运行任务的原桌面之间切换')}
                 onClick={() => void window.qxai.flowControl.toggleDesktop()}
               >
-                {state?.onAutomation ? '回工作桌面' : '去任务桌面'}
+                {state?.onAutomation ? t('回工作桌面') : t('去任务桌面')}
               </button>
             ) : null}
             <button
@@ -68,7 +79,7 @@ export function FlowControlApp(): React.JSX.Element {
               disabled={stopped}
               onClick={interrupt}
             >
-              中断
+              {t('中断')}
             </button>
           </div>
         </div>

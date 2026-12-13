@@ -11,7 +11,8 @@ import type {
 import { ApprovalCard } from './ApprovalCard'
 import { Composer } from './Composer'
 import { MessageBubble } from './MessageBubble'
-import { AlertIcon, SparkIcon } from './icons'
+import { AlertIcon, FlowIcon } from './icons'
+import { useI18n } from '../i18n'
 import { EASE, dur, gsap, springSoft, useGSAP } from '../lib/motion'
 import secretaryRoom from '../assets/secretary-room-light.png'
 import secretaryHero from '../assets/secretary-hero-light.png'
@@ -29,14 +30,11 @@ interface ChatViewProps {
   onStop: () => void
   onRespond: (id: string, decision: ApprovalDecision) => void
   onOpenSettings: () => void
+  onOpenFlows: () => void
+  onNewFlow: (kind: 'simple' | 'universal') => void
   onDismissError: () => void
 }
 
-const SUGGESTIONS = [
-  '看看我的桌面有哪些文件',
-  '列出当前目录并告诉我最占空间的文件',
-  '查一下最近哪些进程占用 CPU 最高'
-]
 
 export function ChatView({
   conversation,
@@ -51,8 +49,11 @@ export function ChatView({
   onStop,
   onRespond,
   onOpenSettings,
+  onOpenFlows,
+  onNewFlow,
   onDismissError
 }: ChatViewProps): React.JSX.Element {
+  const { t } = useI18n()
   const scrollRef = useRef<HTMLDivElement | null>(null)
   const welcomeRef = useRef<HTMLDivElement | null>(null)
   const nearBottom = useRef(true)
@@ -175,36 +176,65 @@ export function ChatView({
                 </span>
                 <span className="welcome-halo" />
               </div>
-              <h1 className="welcome-title">需要我做什么？</h1>
+              <h1 className="welcome-title">{t('把重复操作，变成一条操作流。')}</h1>
               <p className="welcome-copy">
-                我能直接操作这台电脑。
+                {t('在画布上连接点击、输入和 AI 判断，保存后一键复用。')}
                 <br />
-                按 <kbd>Alt</kbd> + <kbd>Q</kbd> 随时召唤，Esc 收起。
+                {t('按 Alt + Q 随时召唤，Esc 收起。')}
               </p>
+
+              <section className="flow-launch welcome-card" aria-label={t('操作流')}>
+                <div className="flow-launch-head">
+                  <span className="flow-launch-icon" aria-hidden>
+                    <FlowIcon width={18} height={18} />
+                  </span>
+                  <div className="flow-launch-heading">
+                    <span className="flow-launch-kicker">OPERATION FLOW</span>
+                    <strong>{t('操作流')}</strong>
+                  </div>
+                  <span className="flow-launch-core">{t('主要功能')}</span>
+                </div>
+                <p className="flow-launch-copy">
+                  {t('把点击、输入和 AI 判断连成一条可复用的流程。')}
+                </p>
+                <div className="flow-launch-actions">
+                  <button
+                    type="button"
+                    className="flow-launch-main"
+                    onClick={() => onNewFlow('universal')}
+                  >
+                    <FlowIcon width={14} height={14} />
+                    {t('全能操作流')}
+                  </button>
+                  <button
+                    type="button"
+                    className="flow-launch-secondary"
+                    onClick={() => onNewFlow('simple')}
+                  >
+                    {t('简易操作流')}
+                  </button>
+                  <button
+                    type="button"
+                    className="flow-launch-link"
+                    onClick={onOpenFlows}
+                  >
+                    {t('已保存的流程')} <span aria-hidden>→</span>
+                  </button>
+                </div>
+              </section>
+
               {!hasApiConfig ? (
                 <div className="setup-card welcome-card">
                   <div className="setup-text">
-                    <strong>先接入一个模型</strong>
-                    <span>支持任意 OpenAI 兼容接口，可自定义 Base URL。</span>
+                    <strong>{t('先接入一个模型')}</strong>
+                    <span>{t('支持任意 OpenAI 兼容接口，可自定义 Base URL。')}</span>
                   </div>
                   <button type="button" className="btn btn-primary" onClick={onOpenSettings}>
-                    打开设置
+                    {t('打开设置')}
                   </button>
                 </div>
               ) : (
-                <div className="suggestions">
-                  {SUGGESTIONS.map((text) => (
-                    <button
-                      key={text}
-                      type="button"
-                      className="suggestion"
-                      onClick={() => onSend(text)}
-                    >
-                      <SparkIcon width={14} height={14} />
-                      {text}
-                    </button>
-                  ))}
-                </div>
+                <div className="welcome-chat-hint">{t('或者直接在下方输入问题')}</div>
               )}
             </div>
           </div>
@@ -229,11 +259,11 @@ export function ChatView({
             <span className="error-text">{error}</span>
             {/设置|API|Base URL|模型/.test(error) ? (
               <button type="button" className="mini" onClick={onOpenSettings}>
-                打开设置
+                 {t('打开设置')}
               </button>
             ) : null}
             <button type="button" className="mini" onClick={onDismissError}>
-              关闭
+              {t('关闭')}
             </button>
           </div>
         ) : null}

@@ -9,6 +9,7 @@ import { SendIcon, StopIcon } from './icons'
 import { ThinkingSlider } from './ThinkingSlider'
 import { ImageAnnotator } from './ImageAnnotator'
 import { ContextMenu } from './ContextMenu'
+import { useI18n } from '../i18n'
 import { dur, gsap } from '../lib/motion'
 import { filesToToolImages, toolImageDataUrl } from '../lib/images'
 
@@ -85,6 +86,7 @@ export function Composer({
   onSend,
   onStop
 }: ComposerProps): React.JSX.Element {
+  const { t } = useI18n()
   const [value, setValue] = useState('')
   const [images, setImages] = useState<ToolImage[]>([])
   const [files, setFiles] = useState<FileAttachment[]>([])
@@ -125,7 +127,7 @@ export function Composer({
       if (incoming.length === 0) return
       setImages((previous) => {
         const room = Math.max(0, MAX_IMAGES - previous.length)
-        if (incoming.length > room) showNotice(`最多添加 ${MAX_IMAGES} 张图片`)
+        if (incoming.length > room) showNotice(t('最多添加 {n} 张图片', { n: MAX_IMAGES }))
         return [...previous, ...incoming.slice(0, room)]
       })
     },
@@ -135,7 +137,7 @@ export function Composer({
   const addImagesFromFiles = useCallback(
     async (list: FileList | File[]) => {
       const converted = await filesToToolImages(list)
-      if (converted.length === 0) showNotice('没有读取到可用的图片')
+      if (converted.length === 0) showNotice(t('没有读取到可用的图片'))
       else addImages(converted)
     },
     [addImages, showNotice]
@@ -153,7 +155,7 @@ export function Composer({
           merged.push(file)
           if (merged.length >= MAX_FILES) break
         }
-        if (merged.length > MAX_FILES) showNotice(`最多附加 ${MAX_FILES} 个文件/文件夹`)
+        if (merged.length > MAX_FILES) showNotice(t('最多附加 {n} 个文件/文件夹', { n: MAX_FILES }))
         return merged.slice(0, MAX_FILES)
       })
     },
@@ -178,7 +180,7 @@ export function Composer({
     const trimmed = quote.text.trim()
     if (!trimmed) return
     const clipped = trimmed.length > 2000 ? `${trimmed.slice(0, 2000)}…` : trimmed
-    const label = quote.role === 'user' ? '你' : 'AI'
+    const label = quote.role === 'user' ? t('你') : 'AI'
     const block = `> ${label}：${clipped.split('\n').join('\n> ')}\n\n`
     setValue((previous) => {
       const base = previous.replace(/\s+$/, '')
@@ -220,7 +222,7 @@ export function Composer({
         if (!cancelled && payload?.images?.length) {
           if (payload.annotate) pendingAnnotateImage.current = payload.images[0]
           addImages(payload.images)
-          if (!payload.annotate) showNotice('截图已添加，点铅笔或右键图片可以批注')
+          if (!payload.annotate) showNotice(t('截图已添加，点铅笔或右键图片可以批注'))
         }
       })
       .catch(() => {
@@ -269,7 +271,7 @@ export function Composer({
       if (!payload.images || payload.images.length === 0) return
       if (payload.annotate) pendingAnnotateImage.current = payload.images[0]
       addImages(payload.images)
-      if (!payload.annotate) showNotice('截图已添加，点铅笔或右键图片可以批注')
+      if (!payload.annotate) showNotice(t('截图已添加，点铅笔或右键图片可以批注'))
       ref.current?.focus()
     })
   }, [addImages, showNotice])
@@ -373,7 +375,7 @@ export function Composer({
       if (droppedImages.length > 0) void addImagesFromFiles(droppedImages)
       if (droppedFiles.length > 0) addPathAttachments(droppedFiles)
       if (droppedImages.length === 0 && droppedFiles.length === 0) {
-        showNotice('没有读取到可用的文件或图片')
+        showNotice(t('没有读取到可用的文件或图片'))
       }
       ref.current?.focus()
     },
@@ -411,12 +413,12 @@ export function Composer({
                 setImageMenu({ x: event.clientX, y: event.clientY, index })
               }}
             >
-              <img src={toolImageDataUrl(image)} alt={`附件 ${index + 1}`} />
+              <img src={toolImageDataUrl(image)} alt={t('附件 {n}', { n: index + 1 })} />
               <button
                 type="button"
                 className="composer-thumb-edit"
-                title="批注 / 编辑图片"
-                aria-label="批注图片"
+                title={t('批注 / 编辑图片')}
+                aria-label={t('批注图片')}
                 onClick={() => setEditingImage({ index, image })}
               >
                 <PencilIcon />
@@ -424,7 +426,7 @@ export function Composer({
               <button
                 type="button"
                 className="composer-thumb-remove"
-                title="移除图片"
+                title={t('移除图片')}
                 onClick={() => removeImage(index)}
               >
                 ×
@@ -442,7 +444,7 @@ export function Composer({
               <button
                 type="button"
                 className="composer-thumb-remove"
-                title="移除"
+                title={t('移除')}
                 onClick={() => removeFile(index)}
               >
                 ×
@@ -460,7 +462,7 @@ export function Composer({
         <button
           type="button"
           className="composer-attach"
-          title="添加图片（也可以直接粘贴图片，或把文件/文件夹拖进来）"
+          title={t('添加图片（也可以直接粘贴图片，或把文件/文件夹拖进来）')}
           onClick={() => fileInputRef.current?.click()}
         >
           <AttachIcon />
@@ -483,14 +485,14 @@ export function Composer({
           value={value}
           placeholder={
             running
-              ? '任务执行中，可点击右侧停止…'
+              ? t('任务执行中，可点击右侧停止…')
               : mode === 'say'
-                ? '随便聊聊，或者问点什么…'
+                ? t('随便聊聊，或者问点什么…')
                 : files.length > 0
-                  ? '说明一下这些文件/文件夹要做什么…（可留空直接发送）'
+                  ? t('说明一下这些文件/文件夹要做什么…（可留空直接发送）')
                   : images.length > 0
-                    ? '补充说明这张图片要做什么…（可留空直接发送）'
-                    : '交代一件事，或直接问点什么'
+                    ? t('补充说明这张图片要做什么…（可留空直接发送）')
+                    : t('交代一件事，或直接问点什么')
           }
           onChange={(event) => {
             setValue(event.target.value)
@@ -500,7 +502,7 @@ export function Composer({
           onPaste={handlePaste}
         />
         {running ? (
-          <button type="button" className="send-button stop" title="停止任务" onClick={onStop}>
+          <button type="button" className="send-button stop" title={t('停止任务')} onClick={onStop}>
             <StopIcon width={16} height={16} />
           </button>
         ) : (
@@ -508,7 +510,7 @@ export function Composer({
             ref={sendButtonRef}
             type="button"
             className="send-button"
-            title="发送 (Enter)"
+            title={t('发送 (Enter)')}
             disabled={!canSend}
             onClick={submit}
           >
@@ -522,13 +524,13 @@ export function Composer({
           <span
             className={`composer-mode mode-${mode}`}
             role="group"
-            aria-label="对话模式"
+            aria-label={t('对话模式')}
           >
             <span className="composer-mode-thumb" aria-hidden />
             <button
               type="button"
               className={`composer-mode-btn ${mode === 'say' ? 'active' : ''}`}
-              title="Say：可查看屏幕等只读信息，但不会修改电脑"
+              title={t('Say：可查看屏幕等只读信息，但不会修改电脑')}
               aria-pressed={mode === 'say'}
               onClick={() => changeMode('say')}
             >
@@ -537,7 +539,7 @@ export function Composer({
             <button
               type="button"
               className={`composer-mode-btn ${mode === 'do' ? 'active' : ''}`}
-              title="Do：可以调用工具、操作电脑"
+              title={t('Do：可以调用工具、操作电脑')}
               aria-pressed={mode === 'do'}
               onClick={() => changeMode('do')}
             >
@@ -549,11 +551,11 @@ export function Composer({
             onChange={changeThinking}
             onCommit={commitThinking}
           />
-          <span className="composer-hint-shortcut">Alt+Q 隐藏 · Alt+W 截屏</span>
+          <span className="composer-hint-shortcut">{t('Alt+Q 隐藏 · Alt+W 截屏')}</span>
         </span>
         <span className="composer-permission">
           <i className="permission-dot" aria-hidden />
-          敏感操作会先征得你的同意
+          {t('敏感操作会先征得你的同意')}
         </span>
       </div>
       {imageMenu ? (
@@ -562,14 +564,14 @@ export function Composer({
           y={imageMenu.y}
           items={[
             {
-              label: '批注 / 编辑图片',
+              label: t('批注 / 编辑图片'),
               onSelect: () => {
                 const image = images[imageMenu.index]
                 if (image) setEditingImage({ index: imageMenu.index, image })
               }
             },
             {
-              label: '移除图片',
+              label: t('移除图片'),
               danger: true,
               onSelect: () => removeImage(imageMenu.index)
             }
@@ -587,7 +589,7 @@ export function Composer({
               previous.map((image, index) => (index === editingImage.index ? next : image))
             )
             setEditingImage(null)
-            showNotice('批注已应用')
+            showNotice(t('批注已应用'))
           }}
         />
       ) : null}

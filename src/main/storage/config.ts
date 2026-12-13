@@ -51,6 +51,7 @@ export function defaultConfig(): AppConfig {
     toolTimeoutMs: 120000,
     desktopContext: true,
     uiPreset: 'secretary',
+    language: 'zh',
     webSearchMigrated: true,
     chatMode: 'do',
     thinkingLevel: 'medium',
@@ -275,6 +276,7 @@ export class ConfigStore {
             : raw.uiPreset === 'brutal'
               ? 'brutal'
               : 'secretary',
+      language: raw.language === 'en' ? 'en' : 'zh',
       webSearchMigrated: raw.webSearchMigrated === true,
       chatMode: raw.chatMode === 'say' ? 'say' : 'do',
       thinkingLevel:

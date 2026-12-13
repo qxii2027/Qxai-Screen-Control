@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import type { ConversationSummary } from '@shared/types'
 import { formatRelativeTime } from '@shared/format'
 import { PencilIcon, TrashIcon } from './icons'
+import { useI18n } from '../i18n'
 import { EASE, dur, gsap, springSnappy, useGSAP } from '../lib/motion'
 
 interface ConversationListProps {
@@ -23,6 +24,7 @@ export function ConversationList({
   onDelete,
   onClose
 }: ConversationListProps): React.JSX.Element {
+  const { t } = useI18n()
   const [editingId, setEditingId] = useState<string | null>(null)
   const [editValue, setEditValue] = useState('')
   const [deletingId, setDeletingId] = useState<string | null>(null)
@@ -59,11 +61,11 @@ export function ConversationList({
       <div className="conv-backdrop" onClick={onClose} />
       <div className="conv-popover" ref={popoverRef}>
         <div className="conv-head">
-          <span>历史会话</span>
+          <span>{t('历史会话')}</span>
           <span className="conv-count">{conversations.length}</span>
         </div>
         <div className="conv-list">
-          {conversations.length === 0 ? <div className="conv-empty">还没有会话</div> : null}
+          {conversations.length === 0 ? <div className="conv-empty">{t('还没有会话')}</div> : null}
           {conversations.map((item) => {
             const isActive = item.id === activeId
             const blocked = disabled && !isActive
@@ -86,34 +88,35 @@ export function ConversationList({
                     type="button"
                     className="conv-main"
                     disabled={blocked}
-                    title={blocked ? '任务执行中，暂不能切换会话' : item.title}
+                    title={blocked ? t('任务执行中，暂不能切换会话') : item.title}
                     onClick={() => onSelect(item.id)}
                   >
                     <span className="conv-title">{item.title}</span>
                     <span className="conv-meta">
-                      {formatRelativeTime(item.updatedAt)} · {item.messageCount} 条
+                      {t(formatRelativeTime(item.updatedAt))} ·{' '}
+                      {t('{n} 条', { n: item.messageCount })}
                     </span>
                   </button>
                 )}
                 {deletingId === item.id ? (
                   <div className="conv-confirm">
-                    <span>删除？</span>
+                    <span>{t('删除？')}</span>
                     <button type="button" className="mini danger" onClick={() => onDelete(item.id)}>
-                      删除
+                      {t('删除')}
                     </button>
                     <button type="button" className="mini" onClick={() => setDeletingId(null)}>
-                      取消
+                      {t('取消')}
                     </button>
                   </div>
                 ) : (
                   <div className="conv-actions">
-                    <button type="button" className="mini" title="重命名" onClick={() => startEdit(item)}>
+                    <button type="button" className="mini" title={t('重命名')} onClick={() => startEdit(item)}>
                       <PencilIcon width={13} height={13} />
                     </button>
                     <button
                       type="button"
                       className="mini danger"
-                      title="删除"
+                      title={t('删除')}
                       disabled={isActive && disabled}
                       onClick={() => setDeletingId(item.id)}
                     >

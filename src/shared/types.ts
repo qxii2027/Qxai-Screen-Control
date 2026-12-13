@@ -346,6 +346,7 @@ export interface McpServerConfig {
 }
 
 export type UiPreset = 'secretary' | 'glass' | 'minimal' | 'brutal'
+export type UiLanguage = 'zh' | 'en'
 
 export type ChatMode = 'say' | 'do'
 export type ThinkingLevel = 'low' | 'medium' | 'high'
@@ -397,6 +398,8 @@ export interface AppConfig {
   toolTimeoutMs: number
   desktopContext: boolean
   uiPreset: UiPreset
+  /** Interface language. */
+  language: UiLanguage
   agent: AgentConfig
   /** say = chat only, do = full tool-using agent. */
   chatMode: ChatMode

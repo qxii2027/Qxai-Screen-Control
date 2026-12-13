@@ -10,6 +10,7 @@ import type {
   ToolImage
 } from '@shared/types'
 import { applyChatEvent } from '@shared/conversationEvents'
+import { t } from '../i18n'
 
 export interface ChatController {
   ready: boolean
@@ -234,7 +235,7 @@ export function useChat(): ChatController {
     setError(null)
     const result = await window.qxai.chat.send(id, text, images, files)
     if (!result.ok) {
-      setError(result.error ?? '发送失败')
+      setError(result.error ?? t('发送失败'))
       return
     }
     setRunning(true)

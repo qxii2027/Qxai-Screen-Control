@@ -3,12 +3,14 @@ import type { ToolCallRecord } from '@shared/types'
 import { formatDuration, formatToolArgs, statusLabel } from '@shared/format'
 import { ChevronDownIcon } from './icons'
 import { EASE, dur, gsap, springSnappy, useGSAP } from '../lib/motion'
+import { useI18n } from '../i18n'
 
 export const ToolCallCard = memo(function ToolCallCard({
   record
 }: {
   record: ToolCallRecord
 }): React.JSX.Element {
+  const { t } = useI18n()
   const [open, setOpen] = useState(
     record.status === 'running' || record.status === 'pending' || record.status === 'error'
   )
@@ -96,24 +98,24 @@ export const ToolCallCard = memo(function ToolCallCard({
         <span className="tool-state-dot" ref={dotRef} />
         <span className="tool-name">{record.displayName}</span>
         <span className="tool-meta">
-          {statusLabel(record.status)}
+          {t(statusLabel(record.status))}
           {record.durationMs !== undefined ? ` · ${formatDuration(record.durationMs)}` : ''}
         </span>
         <ChevronDownIcon className={`tool-chevron ${open ? 'open' : ''}`} />
       </button>
       <div className="tool-body" ref={bodyRef}>
         <div className="tool-body-inner">
-          <div className="tool-label">参数</div>
+          <div className="tool-label">{t('参数')}</div>
           <pre className="tool-pre">{formatToolArgs(record.args)}</pre>
           {record.result ? (
             <>
-              <div className="tool-label">结果</div>
+              <div className="tool-label">{t('结果')}</div>
               <pre className="tool-pre tool-result">{record.result}</pre>
             </>
           ) : null}
           {record.error ? (
             <>
-              <div className="tool-label error">错误</div>
+              <div className="tool-label error">{t('错误')}</div>
               <pre className="tool-pre tool-error">{record.error}</pre>
             </>
           ) : null}

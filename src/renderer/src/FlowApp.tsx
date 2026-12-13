@@ -15,6 +15,7 @@ import type {
   UniversalNodeKind
 } from '@shared/types'
 import { CloseIcon, PlusIcon, TrashIcon } from './components/icons'
+import { t as tr, useI18n } from './i18n'
 
 const HEADER_H = 36
 const PORT_ROW = 22
@@ -107,8 +108,8 @@ function defaultNode(kind: UniversalNodeKind, x: number, y: number): UniversalNo
       toolNames: [],
       target: { mode: 'screen' },
       judgeResults: [
-        { id: uid('result'), name: '结果 1', condition: '' },
-        { id: uid('result'), name: '结果 2', condition: '' }
+        { id: uid('result'), name: tr('结果 {n}', { n: 1 }), condition: '' },
+        { id: uid('result'), name: tr('结果 {n}', { n: 2 }), condition: '' }
       ]
     }
   }
@@ -154,15 +155,15 @@ function outputPorts(node: UniversalNode): { id?: string; label: string }[] {
     const count = Math.max(2, Math.min(6, node.parallelCount ?? 2))
     const ports: { id?: string; label: string }[] = []
     for (let index = 0; index < count; index += 1) {
-      ports.push({ id: `b${index}`, label: `分支 ${index + 1}` })
+      ports.push({ id: `b${index}`, label: tr('分支 {n}', { n: index + 1 }) })
     }
-    ports.push({ id: 'done', label: '全部完成' })
+    ports.push({ id: 'done', label: tr('全部完成') })
     return ports
   }
   if (node.kind === 'diffWatch') {
-    return [{ id: 'changed', label: '发生变化' }]
+    return [{ id: 'changed', label: tr('发生变化') }]
   }
-  return [{ label: '输出' }]
+  return [{ label: tr('输出') }]
 }
 
 function cardWidth(node: UniversalNode): number {
@@ -199,80 +200,113 @@ function portY(node: UniversalNode, port?: string): number {
 }
 
 function nodeSummary(node: UniversalNode): string[] {
-  if (node.kind === 'key') return [`按键：${node.keys || 'enter'}`]
-  if (node.kind === 'type') return [node.text ? node.text.slice(0, 90) : '（空文字）']
+  if (node.kind === 'key') return [tr('按键：{key}', { key: node.keys || 'enter' })]
+  if (node.kind === 'type') return [node.text ? node.text.slice(0, 90) : tr('（空文字）')]
   if (node.kind === 'mouse') {
     const action =
-      node.mouseAction === 'drag' ? '拖动' : node.mouseAction === 'double' ? '双击' : '点击'
-    const button = node.button === 'right' ? '右键' : '左键'
+      node.mouseAction === 'drag'
+        ? tr('拖动')
+        : node.mouseAction === 'double'
+          ? tr('双击')
+          : tr('点击')
+    const button = node.button === 'right' ? tr('右键') : tr('左键')
     const from = node.from ?? { x: 0.5, y: 0.5 }
     const to = node.to ?? from
     return [
-      `${button}${action} · ${Math.round(from.x * 100)}%, ${Math.round(from.y * 100)}%`,
+      tr('{button}{action} · {x}%, {y}%', {
+        button,
+        action,
+        x: Math.round(from.x * 100),
+        y: Math.round(from.y * 100)
+      }),
       ...(node.mouseAction === 'drag'
-        ? [`到 ${Math.round(to.x * 100)}%, ${Math.round(to.y * 100)}% · ${node.holdMs ?? 500}ms`]
+        ? [
+            tr('到 {x}%, {y}% · {ms}ms', {
+              x: Math.round(to.x * 100),
+              y: Math.round(to.y * 100),
+              ms: node.holdMs ?? 500
+            })
+          ]
         : [])
     ]
   }
   if (node.kind === 'aiWrite') {
-    return [node.prompt?.trim() || '根据屏幕内容撰写文字']
+    return [node.prompt?.trim() || tr('根据屏幕内容撰写文字')]
   }
   if (node.kind === 'aiJudge') {
     const results = node.judgeResults ?? []
     return [
-      node.prompt?.trim() || '让 AI 判断应该走哪条分支',
-      `${results.length} 个结果：${results.map((result) => result.name).join(' / ')}`,
+      node.prompt?.trim() || tr('让 AI 判断应该走哪条分支'),
+      tr('{n} 个结果：{names}', {
+        n: results.length,
+        names: results.map((result) => result.name).join(' / ')
+      }),
       node.target?.mode === 'window'
-        ? `窗口：${node.target.windowTitle || '未选择'}`
+        ? tr('窗口：{title}', { title: node.target.windowTitle || tr('未选择') })
         : node.target?.mode === 'region'
-          ? '查看选定区域'
-          : '查看整个屏幕'
+          ? tr('查看选定区域')
+          : tr('查看整个屏幕')
     ]
   }
   if (node.kind === 'windowAi') {
     return [
-      node.prompt?.trim() || '对窗口执行 AI 操作',
-      `窗口：${node.target?.windowTitle || '未选择'}`,
-      node.toolNames?.length ? `指定 ${node.toolNames.length} 个工具` : '使用全部工具'
+      node.prompt?.trim() || tr('对窗口执行 AI 操作'),
+      tr('窗口：{title}', { title: node.target?.windowTitle || tr('未选择') }),
+      node.toolNames?.length
+        ? tr('指定 {n} 个工具', { n: node.toolNames.length })
+        : tr('使用全部工具')
     ]
   }
   if (node.kind === 'regionAi') {
     const region = node.target?.region ?? DEFAULT_REGION
     return [
-      node.prompt?.trim() || '在区域中执行 AI 操作',
-      `区域：${Math.round(region.x * 100)}%, ${Math.round(region.y * 100)}% · ${Math.round(
-        region.width * 100
-      )}% × ${Math.round(region.height * 100)}%`,
-      node.toolNames?.length ? `指定 ${node.toolNames.length} 个工具` : '使用全部工具'
+      node.prompt?.trim() || tr('在区域中执行 AI 操作'),
+      tr('区域：{x}%, {y}% · {w}% × {h}%', {
+        x: Math.round(region.x * 100),
+        y: Math.round(region.y * 100),
+        w: Math.round(region.width * 100),
+        h: Math.round(region.height * 100)
+      }),
+      node.toolNames?.length
+        ? tr('指定 {n} 个工具', { n: node.toolNames.length })
+        : tr('使用全部工具')
     ]
   }
   if (node.kind === 'diffWatch') {
     const region = node.target?.region ?? DEFAULT_REGION
     return [
-      `区域：${Math.round(region.x * 100)}%, ${Math.round(region.y * 100)}% · ${Math.round(
-        region.width * 100
-      )}% × ${Math.round(region.height * 100)}%`,
-      `每 ${((node.pollMs ?? 800) / 1000).toFixed(1)} 秒检查 · 变化阈值 ${node.changeThreshold ?? 0.5}%`,
-      '变化后继续，未变化一直等待'
+      tr('区域：{x}%, {y}% · {w}% × {h}%', {
+        x: Math.round(region.x * 100),
+        y: Math.round(region.y * 100),
+        w: Math.round(region.width * 100),
+        h: Math.round(region.height * 100)
+      }),
+      tr('每 {s} 秒检查 · 变化阈值 {t}%', {
+        s: ((node.pollMs ?? 800) / 1000).toFixed(1),
+        t: node.changeThreshold ?? 0.5
+      }),
+      tr('变化后继续，未变化一直等待')
     ]
   }
   if (node.kind === 'parallel') {
     const policy =
       node.conflictPolicy === 'abort'
-        ? '冲突时中断'
+        ? tr('冲突时中断')
         : node.conflictPolicy === 'skip'
-          ? '冲突时跳过'
-          : '冲突时排队'
-    return [`${node.parallelCount ?? 2} 个并行分支`, policy]
+          ? tr('冲突时跳过')
+          : tr('冲突时排队')
+    return [tr('{n} 个并行分支', { n: node.parallelCount ?? 2 }), policy]
   }
   return [
-    node.prompt?.trim() || '完成当前任务',
-    node.toolNames?.length ? `指定 ${node.toolNames.length} 个工具` : '使用全部工具'
+    node.prompt?.trim() || tr('完成当前任务'),
+    node.toolNames?.length
+      ? tr('指定 {n} 个工具', { n: node.toolNames.length })
+      : tr('使用全部工具')
   ]
 }
 
 function nodeLabel(node: UniversalNode): string {
-  return NODE_META[node.kind]?.label ?? '节点'
+  return tr(NODE_META[node.kind]?.label ?? '节点')
 }
 
 function keyTokenFromEvent(event: KeyboardEvent): string | null {
@@ -351,6 +385,7 @@ function comboFromEvent(event: KeyboardEvent): string {
 
 /** ComfyUI-like node graph editor for the universal workflow tool. */
 export function FlowApp(): React.JSX.Element {
+  const { t } = useI18n()
   const initialized = useRef(false)
   const localFlowId = useRef(uid('flow'))
   const viewportRef = useRef({ x: 0, y: 0, zoom: 1 })
@@ -520,8 +555,8 @@ export function FlowApp(): React.JSX.Element {
         void loadConversations()
         setStatus(
           payload.ok
-            ? `执行完成（${repeat} 轮）`
-            : `执行失败：${payload.error ?? '未知错误'}`
+            ? t('执行完成（{repeat} 轮）', { repeat })
+            : t('执行失败：{error}', { error: payload.error ?? t('未知错误') })
         )
       }),
       window.qxai.flow.onApproval((request) => setApproval(request))
@@ -564,7 +599,7 @@ export function FlowApp(): React.JSX.Element {
 
   const addNode = (kind: UniversalNodeKind): void => {
     if (nodes.length >= MAX_NODES) {
-      report(`最多添加 ${MAX_NODES} 个节点`)
+      report(t('最多添加 {n} 个节点', { n: MAX_NODES }))
       return
     }
     const offset = (nodes.length % 8) * 26
@@ -856,13 +891,13 @@ export function FlowApp(): React.JSX.Element {
   const addJudgeResult = (node: UniversalNode): void => {
     const results = node.judgeResults ?? []
     if (results.length >= MAX_JUDGE_RESULTS) {
-      report(`最多添加 ${MAX_JUDGE_RESULTS} 个结果`)
+      report(t('最多添加 {n} 个结果', { n: MAX_JUDGE_RESULTS }))
       return
     }
     patchNode(node.id, {
       judgeResults: [
         ...results,
-        { id: uid('result'), name: `结果 ${results.length + 1}`, condition: '' }
+        { id: uid('result'), name: tr('结果 {n}', { n: results.length + 1 }), condition: '' }
       ]
     })
   }
@@ -883,7 +918,7 @@ export function FlowApp(): React.JSX.Element {
     if (count > current.length) {
       const next = [...current]
       while (next.length < count) {
-        next.push({ id: uid('result'), name: `结果 ${next.length + 1}`, condition: '' })
+        next.push({ id: uid('result'), name: tr('结果 {n}', { n: next.length + 1 }), condition: '' })
       }
       patchNode(node.id, { judgeResults: next })
       return
@@ -980,7 +1015,7 @@ export function FlowApp(): React.JSX.Element {
 
   const buildFlow = (conversation: string): ToolFlow => ({
     id: flowId || localFlowId.current,
-    name: flowName || saveName.trim() || `全能操作流 ${nodes.length} 节点`,
+    name: flowName || saveName.trim() || t('全能操作流 {n} 节点', { n: nodes.length }),
     kind: 'universal',
     steps: [],
     graph: { nodes, edges, viewport } satisfies UniversalGraph,
@@ -993,11 +1028,11 @@ export function FlowApp(): React.JSX.Element {
 
   const openRun = (): void => {
     if (nodes.length === 0) {
-      report('请先添加至少一个节点')
+      report(t('请先添加至少一个节点'))
       return
     }
     setSelectedId(null)
-    setSaveName((current) => current || flowName || `全能操作流 ${nodes.length} 节点`)
+    setSaveName((current) => current || flowName || t('全能操作流 {n} 节点', { n: nodes.length }))
     void loadConversations()
     setDialog(true)
   }
@@ -1012,7 +1047,7 @@ export function FlowApp(): React.JSX.Element {
         setConversationId(created.id)
         await loadConversations()
       } catch {
-        report('无法创建关联会话')
+        report(t('无法创建关联会话'))
         return
       }
     }
@@ -1034,7 +1069,7 @@ export function FlowApp(): React.JSX.Element {
       })
       if (!result.ok) {
         setRunning(false)
-        report(result.error ?? '无法启动操作流')
+        report(result.error ?? t('无法启动操作流'))
         setDialog(true)
       }
     } catch (error) {
@@ -1059,21 +1094,21 @@ export function FlowApp(): React.JSX.Element {
   const renderToolPicker = (node: UniversalNode): React.JSX.Element => (
     <div className="flow-field">
       <span>
-        指定工具
+        {t('指定工具')}
         <small className="flow-hint">
           {node.toolNames?.length
-            ? ` · 已选 ${node.toolNames.length} 个`
-            : ' · 不选则提供全部工具'}
+            ? t(' · 已选 {n} 个', { n: node.toolNames.length })
+            : t(' · 不选则提供全部工具')}
         </small>
       </span>
       <input
         value={toolSearch}
-        placeholder="搜索工具名称"
+        placeholder={t('搜索工具名称')}
         onChange={(event) => setToolSearch(event.target.value)}
       />
       <div className="flow-tool-list">
         {filteredCatalog.length === 0 ? (
-          <span className="flow-hint">没有匹配的工具</span>
+          <span className="flow-hint">{t('没有匹配的工具')}</span>
         ) : (
           filteredCatalog.map((entry) => {
             const checked = node.toolNames?.includes(entry.name) ?? false
@@ -1103,7 +1138,7 @@ export function FlowApp(): React.JSX.Element {
 
   const renderWindowPicker = (node: UniversalNode): React.JSX.Element => (
     <div className="flow-field">
-      <span>目标窗口</span>
+      <span>{t('目标窗口')}</span>
       <select
         value={node.target?.windowHwnd ? String(node.target.windowHwnd) : ''}
         onChange={(event) => {
@@ -1117,22 +1152,24 @@ export function FlowApp(): React.JSX.Element {
           })
         }}
       >
-        <option value="">选择窗口…</option>
+        <option value="">{t('选择窗口…')}</option>
         {windows.map((window) => (
           <option key={`${window.hwnd}-${window.title}`} value={window.hwnd}>
-            {window.title || '（无标题）'} · {window.processName}
+            {window.title || t('（无标题）')} · {window.processName}
           </option>
         ))}
         {node.target?.windowHwnd &&
         !windows.some((window) => window.hwnd === node.target?.windowHwnd) ? (
           <option value={node.target.windowHwnd}>
-            原窗口（当前未找到）：{node.target.windowTitle || node.target.windowHwnd}
+            {t('原窗口（当前未找到）：{title}', {
+              title: node.target.windowTitle || node.target.windowHwnd
+            })}
           </option>
         ) : null}
       </select>
       <input
         value={node.target?.windowTitle ?? ''}
-        placeholder="或输入窗口标题片段"
+        placeholder={t('或输入窗口标题片段')}
         onChange={(event) =>
           patchTarget(node, {
             mode: 'window',
@@ -1143,7 +1180,7 @@ export function FlowApp(): React.JSX.Element {
       />
       <div className="flow-card-actions">
         <button type="button" className="flow-btn" onClick={() => void loadWindows()}>
-          刷新窗口列表
+          {t('刷新窗口列表')}
         </button>
         <label className="flow-check">
           <input
@@ -1151,11 +1188,11 @@ export function FlowApp(): React.JSX.Element {
             checked={node.target?.focus !== false}
             onChange={(event) => patchTarget(node, { focus: event.target.checked })}
           />
-          操作前聚焦
+          {t('操作前聚焦')}
         </label>
       </div>
       <small className="flow-hint">
-        窗口句柄优先；窗口重启导致句柄失效时，会按标题片段重新查找。
+        {t('窗口句柄优先；窗口重启导致句柄失效时，会按标题片段重新查找。')}
       </small>
     </div>
   )
@@ -1165,9 +1202,12 @@ export function FlowApp(): React.JSX.Element {
     return (
       <div className="flow-field">
         <span>
-          屏幕区域：
-          {Math.round(region.x * 100)}%, {Math.round(region.y * 100)}% ·{' '}
-          {Math.round(region.width * 100)}% × {Math.round(region.height * 100)}%
+          {t('屏幕区域：{x}%, {y}% · {w}% × {h}%', {
+            x: Math.round(region.x * 100),
+            y: Math.round(region.y * 100),
+            w: Math.round(region.width * 100),
+            h: Math.round(region.height * 100)
+          })}
         </span>
         <button
           type="button"
@@ -1177,9 +1217,11 @@ export function FlowApp(): React.JSX.Element {
             setRegionPicking(node.id)
           }}
         >
-          在屏幕上框选区域
+          {t('在屏幕上框选区域')}
         </button>
-        <small className="flow-hint">拖动框选局部屏幕；Esc 取消。选中卡片时区域会显示在屏幕上。</small>
+        <small className="flow-hint">
+          {t('拖动框选局部屏幕；Esc 取消。选中卡片时区域会显示在屏幕上。')}
+        </small>
       </div>
     )
   }
@@ -1187,7 +1229,7 @@ export function FlowApp(): React.JSX.Element {
   const renderTargetScope = (node: UniversalNode): React.JSX.Element => (
     <>
       <div className="flow-field">
-        <span>操作范围</span>
+        <span>{t('操作范围')}</span>
         <div className="flow-segment">
           {(
             [
@@ -1209,7 +1251,7 @@ export function FlowApp(): React.JSX.Element {
                 })
               }
             >
-              {label}
+              {t(label)}
             </button>
           ))}
         </div>
@@ -1237,7 +1279,7 @@ export function FlowApp(): React.JSX.Element {
     return (
       <div className="flow-card-body" onWheel={(event) => event.stopPropagation()}>
         <label className="flow-field">
-          <span>等待（秒）</span>
+          <span>{t('等待（秒）')}</span>
           <input
             key={`delay-${node.id}`}
             type="number"
@@ -1258,19 +1300,19 @@ export function FlowApp(): React.JSX.Element {
 
         {node.kind === 'key' ? (
           <div className="flow-field">
-            <span>按键 / 组合键</span>
+            <span>{t('按键 / 组合键')}</span>
             <div className="flow-inline">
               <input
                 value={node.keys ?? ''}
-                placeholder="例如 ctrl+shift+s、f5、enter"
+                placeholder={t('例如 ctrl+shift+s、f5、enter')}
                 onChange={(event) => patchNode(node.id, { keys: event.target.value })}
               />
               <button type="button" className="flow-btn" onClick={() => setRecordingKeys(true)}>
-                {recordingKeys ? '按下按键…' : '录制'}
+                {recordingKeys ? t('按下按键…') : t('录制')}
               </button>
             </div>
             <small className="flow-hint">
-              支持全部键位与 ctrl / alt / shift / win 组合；录制时按 Esc 取消。
+              {t('支持全部键位与 ctrl / alt / shift / win 组合；录制时按 Esc 取消。')}
             </small>
           </div>
         ) : null}
@@ -1278,11 +1320,11 @@ export function FlowApp(): React.JSX.Element {
         {node.kind === 'type' ? (
           <>
             <label className="flow-field">
-              <span>输入文字（支持中文）</span>
+              <span>{t('输入文字（支持中文）')}</span>
               <textarea
                 rows={4}
                 value={node.text ?? ''}
-                placeholder="要输入到当前光标位置的文字"
+                placeholder={t('要输入到当前光标位置的文字')}
                 onChange={(event) => patchNode(node.id, { text: event.target.value })}
               />
             </label>
@@ -1292,7 +1334,7 @@ export function FlowApp(): React.JSX.Element {
                 checked={node.pressEnter === true}
                 onChange={(event) => patchNode(node.id, { pressEnter: event.target.checked })}
               />
-              输入后按 Enter
+              {t('输入后按 Enter')}
             </label>
           </>
         ) : null}
@@ -1300,7 +1342,7 @@ export function FlowApp(): React.JSX.Element {
         {node.kind === 'mouse' ? (
           <>
             <div className="flow-field">
-              <span>操作</span>
+              <span>{t('操作')}</span>
               <div className="flow-segment">
                 {(
                   [
@@ -1315,58 +1357,64 @@ export function FlowApp(): React.JSX.Element {
                     className={node.mouseAction === value ? 'active' : ''}
                     onClick={() => patchNode(node.id, { mouseAction: value })}
                   >
-                    {label}
+                    {t(label)}
                   </button>
                 ))}
               </div>
             </div>
             <div className="flow-field">
-              <span>鼠标按键</span>
+              <span>{t('鼠标按键')}</span>
               <div className="flow-segment">
                 <button
                   type="button"
                   className={node.button !== 'right' ? 'active' : ''}
                   onClick={() => patchNode(node.id, { button: 'left' })}
                 >
-                  左键
+                  {t('左键')}
                 </button>
                 <button
                   type="button"
                   className={node.button === 'right' ? 'active' : ''}
                   onClick={() => patchNode(node.id, { button: 'right' })}
                 >
-                  右键
+                  {t('右键')}
                 </button>
               </div>
             </div>
             <div className="flow-field">
               <span>
-                起点：{Math.round(mouseFrom.x * 100)}%, {Math.round(mouseFrom.y * 100)}%
+                {t('起点：{x}%, {y}%', {
+                  x: Math.round(mouseFrom.x * 100),
+                  y: Math.round(mouseFrom.y * 100)
+                })}
               </span>
               <button
                 type="button"
                 className="flow-btn wide"
                 onClick={() => setPicking({ nodeId: node.id, field: 'from' })}
               >
-                在屏幕上取点
+                {t('在屏幕上取点')}
               </button>
             </div>
             {node.mouseAction === 'drag' ? (
               <>
                 <div className="flow-field">
                   <span>
-                    终点：{Math.round(mouseTo.x * 100)}%, {Math.round(mouseTo.y * 100)}%
+                    {t('终点：{x}%, {y}%', {
+                      x: Math.round(mouseTo.x * 100),
+                      y: Math.round(mouseTo.y * 100)
+                    })}
                   </span>
                   <button
                     type="button"
                     className="flow-btn wide"
                     onClick={() => setPicking({ nodeId: node.id, field: 'to' })}
                   >
-                    在屏幕上取点
+                    {t('在屏幕上取点')}
                   </button>
                 </div>
                 <label className="flow-field">
-                  <span>拖动时长（毫秒）</span>
+                  <span>{t('拖动时长（毫秒）')}</span>
                   <input
                     key={`hold-${node.id}`}
                     type="number"
@@ -1388,8 +1436,9 @@ export function FlowApp(): React.JSX.Element {
               </>
             ) : null}
             <small className="flow-hint">
-              选中这张卡片时，屏幕上的{node.mouseAction === 'drag' ? '起点与终点' : '点击位置'}
-              会以主题色标记出来。
+              {t('选中这张卡片时，屏幕上的{target}会以主题色标记出来。', {
+                target: t(node.mouseAction === 'drag' ? '起点与终点' : '点击位置')
+              })}
             </small>
           </>
         ) : null}
@@ -1397,11 +1446,11 @@ export function FlowApp(): React.JSX.Element {
         {node.kind === 'aiWrite' ? (
           <>
             <label className="flow-field">
-              <span>提示词</span>
+              <span>{t('提示词')}</span>
               <textarea
                 rows={4}
                 value={node.prompt ?? ''}
-                placeholder="告诉 AI 要写什么，例如：根据屏幕内容填写搜索框"
+                placeholder={t('告诉 AI 要写什么，例如：根据屏幕内容填写搜索框')}
                 onChange={(event) => patchNode(node.id, { prompt: event.target.value })}
               />
             </label>
@@ -1411,7 +1460,7 @@ export function FlowApp(): React.JSX.Element {
                 checked={node.screenshot !== false}
                 onChange={(event) => patchNode(node.id, { screenshot: event.target.checked })}
               />
-              让 AI 查看当前屏幕
+              {t('让 AI 查看当前屏幕')}
             </label>
             <label className="flow-check">
               <input
@@ -1419,7 +1468,7 @@ export function FlowApp(): React.JSX.Element {
                 checked={node.pressEnter === true}
                 onChange={(event) => patchNode(node.id, { pressEnter: event.target.checked })}
               />
-              输入后按 Enter
+              {t('输入后按 Enter')}
             </label>
           </>
         ) : null}
@@ -1428,8 +1477,8 @@ export function FlowApp(): React.JSX.Element {
           <>
             {renderPrompt(
               node,
-              '任务提示词',
-              '告诉 AI 要完成什么，例如：打开记事本并写入今天的日期'
+              t('任务提示词'),
+              t('告诉 AI 要完成什么，例如：打开记事本并写入今天的日期')
             )}
             <label className="flow-check">
               <input
@@ -1437,7 +1486,7 @@ export function FlowApp(): React.JSX.Element {
                 checked={node.screenshot === true}
                 onChange={(event) => patchNode(node.id, { screenshot: event.target.checked })}
               />
-              让 AI 先查看当前屏幕
+              {t('让 AI 先查看当前屏幕')}
             </label>
             {renderToolPicker(node)}
           </>
@@ -1447,8 +1496,8 @@ export function FlowApp(): React.JSX.Element {
           <>
             {renderPrompt(
               node,
-              '判断任务',
-              '告诉 AI 它要根据什么信息做判断，例如：查看聊天记录，判断对方是否发来了新消息'
+              t('判断任务'),
+              t('告诉 AI 它要根据什么信息做判断，例如：查看聊天记录，判断对方是否发来了新消息')
             )}
             {renderTargetScope(node)}
             <label className="flow-check">
@@ -1457,13 +1506,13 @@ export function FlowApp(): React.JSX.Element {
                 checked={node.screenshot !== false}
                 onChange={(event) => patchNode(node.id, { screenshot: event.target.checked })}
               />
-              让 AI 查看目标画面
+              {t('让 AI 查看目标画面')}
             </label>
             {renderToolPicker(node)}
             <div className="flow-field">
-              <span>判断结果 · 每个结果对应卡片底部的输出端口</span>
+              <span>{t('判断结果 · 每个结果对应卡片底部的输出端口')}</span>
               <label className="flow-field">
-                <span>结果数量（1–{MAX_JUDGE_RESULTS}）</span>
+                <span>{t('结果数量（1–{max}）', { max: MAX_JUDGE_RESULTS })}</span>
                 <input
                   key={`judge-count-${node.id}`}
                   type="number"
@@ -1480,7 +1529,7 @@ export function FlowApp(): React.JSX.Element {
                     <div className="flow-inline">
                       <input
                         value={result.name}
-                        placeholder={`结果 ${index + 1}`}
+                        placeholder={t('结果 {n}', { n: index + 1 })}
                         onChange={(event) =>
                           updateJudgeResult(node, result.id, { name: event.target.value })
                         }
@@ -1490,13 +1539,13 @@ export function FlowApp(): React.JSX.Element {
                         className="flow-btn"
                         onClick={() => removeJudgeResult(node, result.id)}
                       >
-                        删除
+                        {t('删除')}
                       </button>
                     </div>
                     <textarea
                       rows={2}
                       value={result.condition}
-                      placeholder="什么时候输出这个结果"
+                      placeholder={t('什么时候输出这个结果')}
                       onChange={(event) =>
                         updateJudgeResult(node, result.id, { condition: event.target.value })
                       }
@@ -1510,10 +1559,10 @@ export function FlowApp(): React.JSX.Element {
                 disabled={(node.judgeResults?.length ?? 0) >= MAX_JUDGE_RESULTS}
                 onClick={() => addJudgeResult(node)}
               >
-                添加结果
+                {t('添加结果')}
               </button>
               <small className="flow-hint">
-                从卡片底部对应的圆点拖出连线，接到不同分支。
+                {t('从卡片底部对应的圆点拖出连线，接到不同分支。')}
               </small>
             </div>
           </>
@@ -1523,13 +1572,13 @@ export function FlowApp(): React.JSX.Element {
           <>
             {renderPrompt(
               node,
-              '任务提示词',
-              '告诉 AI 在这个窗口里完成什么，例如：阅读当前页面并点击登录按钮'
+              t('任务提示词'),
+              t('告诉 AI 在这个窗口里完成什么，例如：阅读当前页面并点击登录按钮')
             )}
             {renderWindowPicker(node)}
             {renderToolPicker(node)}
             <small className="flow-hint">
-              AI 截图和点击坐标都以这个窗口为基准，系统会自动换算到屏幕位置。
+              {t('AI 截图和点击坐标都以这个窗口为基准，系统会自动换算到屏幕位置。')}
             </small>
           </>
         ) : null}
@@ -1538,13 +1587,13 @@ export function FlowApp(): React.JSX.Element {
           <>
             {renderPrompt(
               node,
-              '任务提示词',
-              '告诉 AI 在这个区域内完成什么，例如：识别区域里的数字并点击确认'
+              t('任务提示词'),
+              t('告诉 AI 在这个区域内完成什么，例如：识别区域里的数字并点击确认')
             )}
             {renderRegionField(node)}
             {renderToolPicker(node)}
             <small className="flow-hint">
-              AI 只会看到并操作所选区域；坐标以区域截图左上角为 0,0。
+              {t('AI 只会看到并操作所选区域；坐标以区域截图左上角为 0,0。')}
             </small>
           </>
         ) : null}
@@ -1553,7 +1602,7 @@ export function FlowApp(): React.JSX.Element {
           <>
             {renderRegionField(node)}
             <label className="flow-field">
-              <span>检查间隔（秒）</span>
+              <span>{t('检查间隔（秒）')}</span>
               <input
                 key={`poll-${node.id}`}
                 type="number"
@@ -1573,7 +1622,7 @@ export function FlowApp(): React.JSX.Element {
               />
             </label>
             <label className="flow-field">
-              <span>变化阈值（百分比）</span>
+              <span>{t('变化阈值（百分比）')}</span>
               <input
                 key={`threshold-${node.id}`}
                 type="number"
@@ -1592,11 +1641,11 @@ export function FlowApp(): React.JSX.Element {
                 }}
               />
               <small className="flow-hint">
-                区域内变化像素超过这个比例才算“发生变化”；数值越小越敏感。
+                {t('区域内变化像素超过这个比例才算“发生变化”；数值越小越敏感。')}
               </small>
             </label>
             <small className="flow-hint">
-              检测到变化后从“发生变化”端口继续；没有变化就一直等待，直到停止流程。
+              {t('检测到变化后从“发生变化”端口继续；没有变化就一直等待，直到停止流程。')}
             </small>
           </>
         ) : null}
@@ -1604,7 +1653,7 @@ export function FlowApp(): React.JSX.Element {
         {node.kind === 'parallel' ? (
           <>
             <label className="flow-field">
-              <span>并行分支数量</span>
+              <span>{t('并行分支数量')}</span>
               <input
                 key={`parallel-${node.id}`}
                 type="number"
@@ -1620,7 +1669,7 @@ export function FlowApp(): React.JSX.Element {
               />
             </label>
             <label className="flow-field">
-              <span>鼠标 / 键盘冲突处理</span>
+              <span>{t('鼠标 / 键盘冲突处理')}</span>
               <select
                 value={node.conflictPolicy ?? 'queue'}
                 onChange={(event) =>
@@ -1629,14 +1678,13 @@ export function FlowApp(): React.JSX.Element {
                   })
                 }
               >
-                <option value="queue">排队执行（推荐）</option>
-                <option value="abort">冲突时中断流程</option>
-                <option value="skip">冲突时跳过该操作</option>
+                <option value="queue">{t('排队执行（推荐）')}</option>
+                <option value="abort">{t('冲突时中断流程')}</option>
+                <option value="skip">{t('冲突时跳过该操作')}</option>
               </select>
             </label>
             <small className="flow-hint">
-              每个分支端口拖出一条分支，分支会同时执行；全部分支完成后从“全部完成”端口继续。
-              鼠标、键盘和 AI 工具调用会按上面的方式避免互相争抢。
+              {t('每个分支端口拖出一条分支，分支会同时执行；全部分支完成后从“全部完成”端口继续。鼠标、键盘和 AI 工具调用会按上面的方式避免互相争抢。')}
             </small>
           </>
         ) : null}
@@ -1649,7 +1697,7 @@ export function FlowApp(): React.JSX.Element {
       <div className="flow-dialog">
         <div className="flow-dialog-head">
           <div>
-            <strong>需要确认工具调用</strong>
+            <strong>{t('需要确认工具调用')}</strong>
             <span>{approval.displayName}</span>
           </div>
         </div>
@@ -1665,7 +1713,7 @@ export function FlowApp(): React.JSX.Element {
               setApproval((current) => (current?.id === approval.id ? null : current))
             }}
           >
-            拒绝
+            {t('拒绝')}
           </button>
           <button
             type="button"
@@ -1675,7 +1723,7 @@ export function FlowApp(): React.JSX.Element {
               setApproval((current) => (current?.id === approval.id ? null : current))
             }}
           >
-            本流程全部允许
+            {t('本流程全部允许')}
           </button>
           <button
             type="button"
@@ -1685,7 +1733,7 @@ export function FlowApp(): React.JSX.Element {
               setApproval((current) => (current?.id === approval.id ? null : current))
             }}
           >
-            允许
+            {t('允许')}
           </button>
         </div>
       </div>
@@ -1698,11 +1746,16 @@ export function FlowApp(): React.JSX.Element {
         <div className="flow-running-badge">
           <span className="flow-running-dot" />
           <span>
-            执行中
+            {t('执行中')}
             {runState
-              ? ` · 第 ${runState.round}/${runState.totalRounds} 轮 · 步骤 ${runState.step}/${runState.totalSteps}`
+              ? t(' · 第 {round}/{rounds} 轮 · 步骤 {step}/{steps}', {
+                  round: runState.round,
+                  rounds: runState.totalRounds,
+                  step: runState.step,
+                  steps: runState.totalSteps
+                })
               : ''}
-            {' · 右下角浮条可中断'}
+            {t(' · 右下角浮条可中断')}
           </span>
           {runState?.label ? <span className="flow-running-label">{runState.label}</span> : null}
         </div>
@@ -1726,26 +1779,26 @@ export function FlowApp(): React.JSX.Element {
         {editMode ? (
           <>
             <span className="flow-mode-dot" />
-            编辑操作流 · 按 Alt 切到正常操作
+            {t('编辑操作流 · 按 Alt 切到正常操作')}
           </>
         ) : (
-          <>正常操作 · 按 Alt 编辑操作流</>
+          <>{t('正常操作 · 按 Alt 编辑操作流')}</>
         )}
       </div>
 
       {editMode ? (
         <div className="flow-palette flow-ui" onPointerDown={(event) => event.stopPropagation()}>
-          <span className="flow-palette-title">添加节点</span>
+          <span className="flow-palette-title">{t('添加节点')}</span>
           {(Object.keys(NODE_META) as UniversalNodeKind[]).map((kind) => (
             <button
               key={kind}
               type="button"
               className="flow-palette-btn"
-              title={NODE_META[kind].hint}
+              title={t(NODE_META[kind].hint)}
               onClick={() => addNode(kind)}
             >
               <PlusIcon width={12} height={12} />
-              {NODE_META[kind].label}
+              {t(NODE_META[kind].label)}
             </button>
           ))}
         </div>
@@ -1810,7 +1863,7 @@ export function FlowApp(): React.JSX.Element {
             >
               <div
                 className="flow-card-head"
-                title="拖动卡片 · 双击折叠/展开"
+                title={t('拖动卡片 · 双击折叠/展开')}
                 onPointerDown={(event) => startNodeDrag(event, node)}
                 onPointerMove={moveNodeDrag}
                 onPointerUp={endNodeDrag}
@@ -1823,7 +1876,7 @@ export function FlowApp(): React.JSX.Element {
                 <button
                   type="button"
                   className="flow-card-collapse"
-                  title={node.collapsed ? '展开卡片' : '折叠卡片'}
+                  title={node.collapsed ? t('展开卡片') : t('折叠卡片')}
                   onPointerDown={(event) => event.stopPropagation()}
                   onClick={(event) => {
                     event.stopPropagation()
@@ -1839,7 +1892,7 @@ export function FlowApp(): React.JSX.Element {
                 <button
                   type="button"
                   className="flow-node-remove"
-                  title="删除节点"
+                  title={t('删除节点')}
                   onPointerDown={(event) => event.stopPropagation()}
                   onClick={(event) => {
                     event.stopPropagation()
@@ -1856,7 +1909,7 @@ export function FlowApp(): React.JSX.Element {
                     <span className="flow-card-port-label">{port.label}</span>
                     <span
                       className="flow-port output"
-                      title={`输出：${port.label} · 拖到下一个节点建立连线`}
+                      title={t('输出：{label} · 拖到下一个节点建立连线', { label: port.label })}
                       onPointerDown={(event) => startLink(event, node.id, port.id)}
                     />
                   </div>
@@ -1865,13 +1918,13 @@ export function FlowApp(): React.JSX.Element {
               <span
                 className="flow-port input"
                 style={{ top: HEADER_H / 2 - 7 }}
-                title="输入：从上一个节点的输出拖到这里"
+                title={t('输入：从上一个节点的输出拖到这里')}
                 onPointerDown={(event) => event.stopPropagation()}
               />
               {node.collapsed ? null : (
                 <span
                   className="flow-card-resize"
-                  title="拖动调整卡片大小"
+                  title={t('拖动调整卡片大小')}
                   onPointerDown={(event) => startResize(event, node)}
                   onPointerMove={moveResize}
                   onPointerUp={endResize}
@@ -1899,10 +1952,10 @@ export function FlowApp(): React.JSX.Element {
           const to = selectedNode.to ?? from
           const pointLabel =
             selectedNode.mouseAction === 'drag'
-              ? '起点'
+              ? t('起点')
               : selectedNode.mouseAction === 'double'
-                ? '双击位置'
-                : '点击位置'
+                ? t('双击位置')
+                : t('点击位置')
           return (
             <div className="flow-marker-layer">
               {showRegion && region ? (
@@ -1915,7 +1968,9 @@ export function FlowApp(): React.JSX.Element {
                     height: region.height * screenHeight
                   }}
                 >
-                  <span className="flow-marker-label">{nodeLabel(selectedNode)} · 操作区域</span>
+                  <span className="flow-marker-label">
+                    {t('{name} · 操作区域', { name: nodeLabel(selectedNode) })}
+                  </span>
                   <span className="flow-marker-size">
                     {Math.round(region.width * 100)}% × {Math.round(region.height * 100)}%
                   </span>
@@ -1954,7 +2009,10 @@ export function FlowApp(): React.JSX.Element {
                     >
                       <span className="flow-marker-point-dot" />
                       <span className="flow-marker-point-label">
-                        终点 · {Math.round(to.x * 100)}%, {Math.round(to.y * 100)}%
+                        {t('终点 · {x}%, {y}%', {
+                          x: Math.round(to.x * 100),
+                          y: Math.round(to.y * 100)
+                        })}
                       </span>
                     </div>
                   ) : null}
@@ -1968,11 +2026,14 @@ export function FlowApp(): React.JSX.Element {
       {editMode ? (
         <div className="flow-toolbar flow-ui" onPointerDown={(event) => event.stopPropagation()}>
           <span className="flow-toolbar-name">
-            {flowName || '未命名全能操作流'} · {nodes.length} 个节点
+            {t('{name} · {n} 个节点', {
+              name: flowName || t('未命名全能操作流'),
+              n: nodes.length
+            })}
           </span>
           <div className="flow-toolbar-actions">
             <button type="button" className="flow-btn" onClick={switchMode}>
-              正常操作
+              {t('正常操作')}
             </button>
             <button
               type="button"
@@ -1980,14 +2041,14 @@ export function FlowApp(): React.JSX.Element {
               disabled={nodes.length === 0}
               onClick={openRun}
             >
-              运行
+              {t('运行')}
             </button>
             <button
               type="button"
               className="flow-btn ghost"
               onClick={() => void window.qxai.flow.close()}
             >
-              关闭
+              {t('关闭')}
             </button>
           </div>
         </div>
@@ -2001,7 +2062,9 @@ export function FlowApp(): React.JSX.Element {
             handlePick(event.clientX, event.clientY)
           }}
         >
-          <div className="flow-picking-hint">点击屏幕上要操作的位置 · Esc 取消</div>
+          <div className="flow-picking-hint">
+            {t('点击屏幕上要操作的位置 · Esc 取消')}
+          </div>
         </div>
       ) : null}
 
@@ -2033,7 +2096,7 @@ export function FlowApp(): React.JSX.Element {
             setRegionBox(null)
           }}
         >
-          <div className="flow-picking-hint">拖动框选屏幕区域 · Esc 取消</div>
+          <div className="flow-picking-hint">{t('拖动框选屏幕区域 · Esc 取消')}</div>
           {regionBox ? (
             <div
               className="flow-region-box"
@@ -2059,16 +2122,16 @@ export function FlowApp(): React.JSX.Element {
           <div className="flow-dialog">
             <div className="flow-dialog-head">
               <div>
-                <strong>运行全能操作流</strong>
+                <strong>{t('运行全能操作流')}</strong>
                 <span>
-                  {nodes.length} 个节点
-                  {hasAiNode ? ' · 包含 AI 节点' : ''}
+                  {t('{n} 个节点', { n: nodes.length })}
+                  {hasAiNode ? t(' · 包含 AI 节点') : ''}
                 </span>
               </div>
               <button
                 type="button"
                 className="icon-button small"
-                title="返回"
+                title={t('返回')}
                 onClick={() => setDialog(false)}
               >
                 <CloseIcon width={14} height={14} />
@@ -2076,7 +2139,7 @@ export function FlowApp(): React.JSX.Element {
             </div>
 
             <label className="flow-field">
-              <span>重复次数</span>
+              <span>{t('重复次数')}</span>
               <input
                 type="number"
                 min={1}
@@ -2095,30 +2158,31 @@ export function FlowApp(): React.JSX.Element {
                 checked={newDesktop}
                 onChange={(event) => setNewDesktop(event.target.checked)}
               />
-              后台隔离执行（我换到新桌面）
+              {t('后台隔离执行（我换到新桌面）')}
             </label>
             {newDesktop ? (
               <p className="flow-hint">
-                会把您切到「QxAI 工作区」虚拟桌面，操作流留在原桌面继续运行。后台模式不移动鼠标、不抢前台，您可以在新桌面正常工作；右下角浮条可随时切换桌面或中断。
+                {t('会把您切到「QxAI 工作区」虚拟桌面，操作流留在原桌面继续运行。后台模式不移动鼠标、不抢前台，您可以在新桌面正常工作；右下角浮条可随时切换桌面或中断。')}
               </p>
             ) : null}
 
             {hasAiNode ? (
               <label className="flow-field">
-                <span>关联会话（AI 节点上下文）</span>
+                <span>{t('关联会话（AI 节点上下文）')}</span>
                 <select
                   value={conversationId}
                   onChange={(event) => setConversationId(event.target.value)}
                 >
-                  <option value="__new__">新建会话</option>
+                  <option value="__new__">{t('新建会话')}</option>
                   {conversations.map((conversation) => (
                     <option key={conversation.id} value={conversation.id}>
-                      {conversation.title} · {conversation.messageCount} 条消息
+                      {conversation.title} ·{' '}
+                      {t('{n} 条消息', { n: conversation.messageCount })}
                     </option>
                   ))}
                   {conversationId !== '__new__' &&
                   !conversations.some((item) => item.id === conversationId) ? (
-                    <option value={conversationId}>原会话（已删除或为空）</option>
+                    <option value={conversationId}>{t('原会话（已删除或为空）')}</option>
                   ) : null}
                 </select>
               </label>
@@ -2130,32 +2194,31 @@ export function FlowApp(): React.JSX.Element {
                 checked={saveChecked}
                 onChange={(event) => setSaveChecked(event.target.checked)}
               />
-              保存此操作流
+              {t('保存此操作流')}
             </label>
             {saveChecked ? (
               <label className="flow-field">
-                <span>操作流名称</span>
+                <span>{t('操作流名称')}</span>
                 <input
                   type="text"
                   maxLength={80}
                   value={saveName}
-                  placeholder={`全能操作流 ${nodes.length} 节点`}
+                  placeholder={t('全能操作流 {n} 节点', { n: nodes.length })}
                   onChange={(event) => setSaveName(event.target.value)}
                 />
               </label>
             ) : null}
 
             <p className="flow-hint">
-              执行时窗口会让出鼠标；完成后自动回到编辑器。按 Alt 可以在编辑和正常操作之间切换。
-              连线可以连成循环（倒回），AI 判断节点按选中的结果端口走不同分支；差异观察会在区域变化前一直等待。
+              {t('执行时窗口会让出鼠标；完成后自动回到编辑器。按 Alt 可以在编辑和正常操作之间切换。连线可以连成循环（倒回），AI 判断节点按选中的结果端口走不同分支；差异观察会在区域变化前一直等待。')}
             </p>
 
             <div className="flow-dialog-actions">
               <button type="button" className="flow-btn ghost" onClick={() => setDialog(false)}>
-                返回
+                {t('返回')}
               </button>
               <button type="button" className="flow-btn primary" onClick={() => void startRun()}>
-                开始执行
+                {t('开始执行')}
               </button>
             </div>
           </div>

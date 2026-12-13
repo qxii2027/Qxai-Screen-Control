@@ -3,6 +3,7 @@ import type { ApprovalDecision, ApprovalRequest } from '@shared/types'
 import { formatToolArgs } from '@shared/format'
 import { AlertIcon } from './icons'
 import { EASE, dur, gsap, springPlayful, useGSAP } from '../lib/motion'
+import { useI18n } from '../i18n'
 
 interface ApprovalCardProps {
   request: ApprovalRequest
@@ -13,6 +14,7 @@ export const ApprovalCard = memo(function ApprovalCard({
   request,
   onRespond
 }: ApprovalCardProps): React.JSX.Element {
+  const { t } = useI18n()
   const [responding, setResponding] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
 
@@ -67,7 +69,7 @@ export const ApprovalCard = memo(function ApprovalCard({
         </span>
         <div className="approval-title">
           <strong>{request.displayName}</strong>
-          <span>需要你在电脑上授权这次操作</span>
+          <span>{t('需要你在电脑上授权这次操作')}</span>
         </div>
         <span className="approval-server">{request.serverName}</span>
       </div>
@@ -79,7 +81,7 @@ export const ApprovalCard = memo(function ApprovalCard({
           disabled={responding}
           onClick={() => respond('allow')}
         >
-          允许
+          {t('允许')}
         </button>
         <button
           type="button"
@@ -87,7 +89,7 @@ export const ApprovalCard = memo(function ApprovalCard({
           disabled={responding}
           onClick={() => respond('always')}
         >
-          本会话全部允许
+          {t('本会话全部允许')}
         </button>
         <button
           type="button"
@@ -95,7 +97,7 @@ export const ApprovalCard = memo(function ApprovalCard({
           disabled={responding}
           onClick={() => respond('deny')}
         >
-          拒绝
+          {t('拒绝')}
         </button>
       </div>
     </div>

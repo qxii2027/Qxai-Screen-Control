@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import type { ApiProfile, AppConfig } from '@shared/types'
 import { DEFAULT_SYSTEM_PROMPT } from '@shared/prompts'
 import { Field, Notice, errorMessage } from './controls'
+import { t as tr, useI18n } from '../../i18n'
 
 interface ApiSettingsProps {
   config: AppConfig
@@ -11,7 +12,7 @@ interface ApiSettingsProps {
 function newProfile(): ApiProfile {
   return {
     id: crypto.randomUUID(),
-    name: '新配置',
+    name: tr('新配置'),
     baseUrl: 'https://api.openai.com/v1',
     model: '',
     apiKey: '',
@@ -23,6 +24,7 @@ function newProfile(): ApiProfile {
 }
 
 export function ApiSettings({ config, onSaved }: ApiSettingsProps): React.JSX.Element {
+  const { t } = useI18n()
   const [profiles, setProfiles] = useState<ApiProfile[]>(() =>
     structuredClone(config.profiles)
   )
@@ -53,7 +55,7 @@ export function ApiSettings({ config, onSaved }: ApiSettingsProps): React.JSX.El
       const saved = await window.qxai.config.save({ profiles, activeProfileId })
       setProfiles(structuredClone(saved.profiles))
       onSaved(saved)
-      setNotice({ kind: 'success', text: 'API 配置已保存' })
+      setNotice({ kind: 'success', text: t('API 配置已保存') })
     } catch (error) {
       setNotice({ kind: 'error', text: errorMessage(error) })
     } finally {
@@ -92,9 +94,9 @@ export function ApiSettings({ config, onSaved }: ApiSettingsProps): React.JSX.El
     <div className="settings-body api-layout">
       <aside className="profile-list">
         <div className="profile-list-head">
-          <span>配置档</span>
+          <span>{t('配置档')}</span>
           <button type="button" className="mini" onClick={addProfile}>
-            + 新增
+            {t('+ 新增')}
           </button>
         </div>
         {profiles.map((profile) => (
@@ -104,9 +106,11 @@ export function ApiSettings({ config, onSaved }: ApiSettingsProps): React.JSX.El
             className={`profile-item ${profile.id === selectedId ? 'active' : ''}`}
             onClick={() => setSelectedId(profile.id)}
           >
-            <span className="profile-name">{profile.name || '未命名'}</span>
-            <span className="profile-model">{profile.model || '未设置模型'}</span>
-            {profile.id === activeProfileId ? <span className="profile-badge">当前</span> : null}
+            <span className="profile-name">{profile.name || t('未命名')}</span>
+            <span className="profile-model">{profile.model || t('未设置模型')}</span>
+            {profile.id === activeProfileId ? (
+              <span className="profile-badge">{t('当前')}</span>
+            ) : null}
           </button>
         ))}
         <div className="profile-list-foot">
@@ -116,7 +120,7 @@ export function ApiSettings({ config, onSaved }: ApiSettingsProps): React.JSX.El
             disabled={!selected || selected.id === activeProfileId}
             onClick={() => selected && setActiveProfileId(selected.id)}
           >
-            设为当前
+            {t('设为当前')}
           </button>
         </div>
       </aside>
@@ -125,21 +129,21 @@ export function ApiSettings({ config, onSaved }: ApiSettingsProps): React.JSX.El
         {selected ? (
           <>
             <div className="form-grid">
-              <Field label="配置名称">
+              <Field label={t('配置名称')}>
                 <input
                   value={selected.name}
                   onChange={(event) => update({ name: event.target.value })}
-                  placeholder="例如：OpenAI、DeepSeek"
+                  placeholder={t('例如：OpenAI、DeepSeek')}
                 />
               </Field>
-              <Field label="模型">
+              <Field label={t('模型')}>
                 <input
                   value={selected.model}
                   onChange={(event) => update({ model: event.target.value })}
-                  placeholder="例如 gpt-4o-mini、deepseek-chat"
+                  placeholder={t('例如 gpt-4o-mini、deepseek-chat')}
                 />
               </Field>
-              <Field label="Base URL" hint="自动补全 /v1 与 /chat/completions">
+              <Field label="Base URL" hint={t('自动补全 /v1 与 /chat/completions')}>
                 <input
                   value={selected.baseUrl}
                   onChange={(event) => update({ baseUrl: event.target.value })}
@@ -147,7 +151,7 @@ export function ApiSettings({ config, onSaved }: ApiSettingsProps): React.JSX.El
                   spellCheck={false}
                 />
               </Field>
-              <Field label="API Key" hint="使用系统 DPAPI 加密保存">
+              <Field label="API Key" hint={t('使用系统 DPAPI 加密保存')}>
                 <input
                   type="password"
                   value={selected.apiKey}
@@ -156,7 +160,7 @@ export function ApiSettings({ config, onSaved }: ApiSettingsProps): React.JSX.El
                   spellCheck={false}
                 />
               </Field>
-              <Field label="温度" hint="0 - 2">
+              <Field label={t('温度')} hint="0 - 2">
                 <input
                   type="number"
                   min={0}
@@ -168,7 +172,7 @@ export function ApiSettings({ config, onSaved }: ApiSettingsProps): React.JSX.El
                   }
                 />
               </Field>
-              <Field label="最大步数" hint="单次任务最多工具循环轮数，0 表示不限制">
+              <Field label={t('最大步数')} hint={t('单次任务最多工具循环轮数，0 表示不限制')}>
                 <input
                   type="number"
                   min={0}
@@ -182,7 +186,7 @@ export function ApiSettings({ config, onSaved }: ApiSettingsProps): React.JSX.El
                 />
               </Field>
             </div>
-            <Field label="系统提示词">
+            <Field label={t('系统提示词')}>
               <textarea
                 rows={4}
                 value={selected.systemPrompt}
@@ -197,10 +201,10 @@ export function ApiSettings({ config, onSaved }: ApiSettingsProps): React.JSX.El
 
             <div className="form-actions">
               <button type="button" className="btn btn-primary" disabled={busy} onClick={save}>
-                保存配置
+                {t('保存配置')}
               </button>
               <button type="button" className="btn btn-ghost" disabled={busy} onClick={test}>
-                测试连接
+                {t('测试连接')}
               </button>
               <button
                 type="button"
@@ -208,12 +212,12 @@ export function ApiSettings({ config, onSaved }: ApiSettingsProps): React.JSX.El
                 disabled={busy || profiles.length <= 1}
                 onClick={removeProfile}
               >
-                删除此配置
+                {t('删除此配置')}
               </button>
             </div>
           </>
         ) : (
-          <Notice kind="error">没有可用的 API 配置</Notice>
+          <Notice kind="error">{t('没有可用的 API 配置')}</Notice>
         )}
       </div>
     </div>

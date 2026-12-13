@@ -5,6 +5,7 @@ import { AgentSettings } from './settings/AgentSettings'
 import { ApiSettings } from './settings/ApiSettings'
 import { GeneralSettings } from './settings/GeneralSettings'
 import { McpSettings } from './settings/McpSettings'
+import { useI18n } from '../i18n'
 import { EASE, dur, gsap, springSoft, useGSAP } from '../lib/motion'
 
 type Tab = 'api' | 'agent' | 'mcp' | 'general'
@@ -31,6 +32,7 @@ export function Settings({
   onSaved,
   onAppState
 }: SettingsProps): React.JSX.Element {
+  const { t } = useI18n()
   const [tab, setTab] = useState<Tab>('api')
   const overlayRef = useRef<HTMLDivElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
@@ -118,13 +120,13 @@ export function Settings({
         if (event.target === event.currentTarget) requestClose()
       }}
     >
-      <div className="settings-panel" role="dialog" aria-label="设置" ref={panelRef}>
+      <div className="settings-panel" role="dialog" aria-label={t('设置')} ref={panelRef}>
         <div className="settings-head">
           <div>
-            <h2>设置</h2>
-            <span>模型接口与电脑操作能力</span>
+            <h2>{t('设置')}</h2>
+            <span>{t('模型接口与电脑操作能力')}</span>
           </div>
-          <button type="button" className="icon-button" title="关闭" onClick={requestClose}>
+          <button type="button" className="icon-button" title={t('关闭')} onClick={requestClose}>
             <CloseIcon width={17} height={17} />
           </button>
         </div>
@@ -140,7 +142,7 @@ export function Settings({
               className={`settings-tab ${tab === item.id ? 'active' : ''}`}
               onClick={() => setTab(item.id)}
             >
-              {item.label}
+              {t(item.label)}
             </button>
           ))}
         </div>

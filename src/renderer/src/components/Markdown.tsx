@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { CheckIcon, CopyIcon } from './icons'
+import { useI18n } from '../i18n'
 
 function extractCode(children: ReactNode): { text: string; language: string } {
   let text = ''
@@ -33,6 +34,7 @@ function extractCode(children: ReactNode): { text: string; language: string } {
 }
 
 function CodeBlock({ children }: { children?: ReactNode }): React.JSX.Element {
+  const { t } = useI18n()
   const { text, language } = extractCode(children)
   const [copied, setCopied] = useState(false)
   const timer = useRef<number | null>(null)
@@ -57,15 +59,15 @@ function CodeBlock({ children }: { children?: ReactNode }): React.JSX.Element {
   return (
     <div className="md-code-block">
       <div className="md-code-head">
-        <span className="md-code-lang">{language || '代码'}</span>
+        <span className="md-code-lang">{language || t('代码')}</span>
         <button
           type="button"
           className={`md-code-copy ${copied ? 'copied' : ''}`}
-          title="复制代码"
+          title={t('复制代码')}
           onClick={() => void copy()}
         >
           {copied ? <CheckIcon width={12} height={12} /> : <CopyIcon width={12} height={12} />}
-          <span>{copied ? '已复制' : '复制'}</span>
+          <span>{copied ? t('已复制') : t('复制')}</span>
         </button>
       </div>
       <pre>{children}</pre>

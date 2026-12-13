@@ -8,6 +8,7 @@ import type {
   ToolsRunState
 } from '@shared/types'
 import { CheckIcon, CloseIcon, TrashIcon } from './components/icons'
+import { useI18n } from './i18n'
 
 const DEFAULT_DELAY = 500
 const MAX_STEPS = 60
@@ -31,6 +32,7 @@ function formatPosition(step: ToolFlowStep): string {
 
 /** Full-screen Tools editor and runner UI. */
 export function ToolsApp(): React.JSX.Element {
+  const { t } = useI18n()
   const initialized = useRef(false)
   const localFlowId = useRef(newFlowId())
   const clearTimer = useRef<number | null>(null)
@@ -117,7 +119,11 @@ export function ToolsApp(): React.JSX.Element {
           }
         }
         void refreshConversations()
-        showStatus(payload.ok ? `执行完成（${repeat} 轮）` : `执行失败：${payload.error ?? '未知错误'}`)
+        showStatus(
+          payload.ok
+            ? t('执行完成（{repeat} 轮）', { repeat })
+            : t('执行失败：{error}', { error: payload.error ?? t('未知错误') })
+        )
       })
     ]
     void window.qxai.tools.initData().then((payload) => {
@@ -207,7 +213,7 @@ export function ToolsApp(): React.JSX.Element {
 
   const addStep = (x: number, y: number): void => {
     if (steps.length >= MAX_STEPS) {
-      setNotice(`最多添加 ${MAX_STEPS} 个操作节点`)
+      setNotice(t('最多添加 {n} 个操作节点', { n: MAX_STEPS }))
       return
     }
     const step: ToolFlowStep = {
@@ -277,7 +283,7 @@ export function ToolsApp(): React.JSX.Element {
 
   const buildFlow = (conversationId = targetConversationId): ToolFlow => ({
     id: flowId || localFlowId.current,
-    name: flowName || saveName.trim() || `操作流 ${steps.length} 步`,
+    name: flowName || saveName.trim() || t('操作流 {n} 步', { n: steps.length }),
     steps,
     repeat: Math.round(clamp(repeat, 1, MAX_REPEAT)),
     ...(newDesktop ? { runOnNewDesktop: true } : {}),
@@ -288,11 +294,11 @@ export function ToolsApp(): React.JSX.Element {
 
   const openFinish = (): void => {
     if (steps.length === 0) {
-      setNotice('请先用 Alt+点击添加操作节点')
+      setNotice(t('请先用 Alt+点击添加操作节点'))
       return
     }
     setSelectedId(null)
-    setSaveName((current) => current || flowName || `操作流 ${steps.length} 步`)
+    setSaveName((current) => current || flowName || t('操作流 {n} 步', { n: steps.length }))
     void refreshConversations()
     setDialog('finish')
   }
@@ -308,7 +314,7 @@ export function ToolsApp(): React.JSX.Element {
         setTargetConversationId(created.id)
         await refreshConversations()
       } catch {
-        setNotice('无法创建关联会话')
+        setNotice(t('无法创建关联会话'))
         return
       }
     }
@@ -332,7 +338,7 @@ export function ToolsApp(): React.JSX.Element {
       })
       if (!result.ok) {
         setRunning(false)
-        setNotice(result.error ?? '无法启动操作流')
+        setNotice(result.error ?? t('无法启动操作流'))
         setDialog('finish')
       }
     } catch (error) {
@@ -352,8 +358,8 @@ export function ToolsApp(): React.JSX.Element {
       {!running ? (
         <div className="tools-top-hint">
           <span className="tools-key">Alt</span>
-          <span>按住并点击屏幕上的位置添加操作节点</span>
-          {altDown ? <span className="tools-alt-live">现在可以点击添加</span> : null}
+          <span>{t('按住并点击屏幕上的位置添加操作节点')}</span>
+          {altDown ? <span className="tools-alt-live">{t('现在可以点击添加')}</span> : null}
         </div>
       ) : null}
 
@@ -366,7 +372,11 @@ export function ToolsApp(): React.JSX.Element {
                 step.kind === 'ai' ? 'ai' : ''
               }`}
               style={{ left: `${step.x * 100}%`, top: `${step.y * 100}%` }}
-              title={`节点 ${index + 1}：${step.kind === 'ai' ? '让 AI 撰写' : '点击'}（${formatPosition(step)}）`}
+              title={t('节点 {n}：{kind}（{pos}）', {
+                n: index + 1,
+                kind: t(step.kind === 'ai' ? '让 AI 撰写' : '点击'),
+                pos: formatPosition(step)
+              })}
               onPointerDown={(event) => {
                 event.stopPropagation()
                 setSelectedId(step.id)
@@ -382,13 +392,15 @@ export function ToolsApp(): React.JSX.Element {
         <div className="tools-inspector tools-ui" onPointerDown={(event) => event.stopPropagation()}>
           <div className="tools-inspector-head">
             <div>
-              <strong>节点 {steps.findIndex((step) => step.id === selectedStep.id) + 1}</strong>
+              <strong>
+                {t('节点 {n}', { n: steps.findIndex((step) => step.id === selectedStep.id) + 1 })}
+              </strong>
               <span>{formatPosition(selectedStep)}</span>
             </div>
             <button
               type="button"
               className="icon-button small"
-              title="关闭"
+              title={t('关闭')}
               onClick={() => setSelectedId(null)}
             >
               <CloseIcon width={14} height={14} />
@@ -401,19 +413,19 @@ export function ToolsApp(): React.JSX.Element {
               className={selectedStep.kind === 'click' ? 'active' : ''}
               onClick={() => switchKind('click')}
             >
-              点击
+              {t('点击')}
             </button>
             <button
               type="button"
               className={selectedStep.kind === 'ai' ? 'active' : ''}
               onClick={() => switchKind('ai')}
             >
-              让 AI 撰写
+              {t('让 AI 撰写')}
             </button>
           </div>
 
           <label className="tools-field">
-            <span>与上一节点的间隔（秒）</span>
+            <span>{t('与上一节点的间隔（秒）')}</span>
             <input
               key={`delay-${selectedStep.id}`}
               type="number"
@@ -434,10 +446,10 @@ export function ToolsApp(): React.JSX.Element {
           {selectedStep.kind === 'ai' ? (
             <>
               <label className="tools-field">
-                <span>提示词</span>
+                <span>{t('提示词')}</span>
                 <textarea
                   rows={4}
-                  placeholder="例如：根据屏幕内容，把搜索框填成今天的天气。"
+                  placeholder={t('例如：根据屏幕内容，把搜索框填成今天的天气。')}
                   value={selectedStep.prompt ?? ''}
                   onChange={(event) => patchStep(selectedStep.id, { prompt: event.target.value })}
                 />
@@ -450,7 +462,7 @@ export function ToolsApp(): React.JSX.Element {
                     patchStep(selectedStep.id, { screenshot: event.target.checked })
                   }
                 />
-                让 AI 查看当前屏幕
+                {t('让 AI 查看当前屏幕')}
               </label>
               <label className="tools-check">
                 <input
@@ -460,15 +472,15 @@ export function ToolsApp(): React.JSX.Element {
                     patchStep(selectedStep.id, { pressEnter: event.target.checked })
                   }
                 />
-                输入后按 Enter
+                {t('输入后按 Enter')}
               </label>
               <p className="tools-note">
-                执行时会把提示词与结果写入「完成」页选择的会话，并使用该会话的历史作为上下文。
+                {t('执行时会把提示词与结果写入「完成」页选择的会话，并使用该会话的历史作为上下文。')}
               </p>
             </>
           ) : (
             <p className="tools-note">
-              执行时会直接点击该位置，不调用 AI。
+              {t('执行时会直接点击该位置，不调用 AI。')}
             </p>
           )}
 
@@ -478,7 +490,7 @@ export function ToolsApp(): React.JSX.Element {
             onClick={() => removeStep(selectedStep.id)}
           >
             <TrashIcon width={14} height={14} />
-            删除节点
+            {t('删除节点')}
           </button>
         </div>
       ) : null}
@@ -486,9 +498,11 @@ export function ToolsApp(): React.JSX.Element {
       {!running ? (
         <div className="tools-toolbar tools-ui" onPointerDown={(event) => event.stopPropagation()}>
           <span className="tools-count">
-            {steps.length > 0 ? `已添加 ${steps.length} 个节点` : '还没有操作节点'}
+            {steps.length > 0
+              ? t('已添加 {n} 个节点', { n: steps.length })
+              : t('还没有操作节点')}
           </span>
-          <span className="tools-toolbar-tip">点击节点可编辑 · 按住 Alt 继续添加</span>
+          <span className="tools-toolbar-tip">{t('点击节点可编辑 · 按住 Alt 继续添加')}</span>
           <div className="tools-toolbar-actions">
             <button
               type="button"
@@ -496,18 +510,18 @@ export function ToolsApp(): React.JSX.Element {
               disabled={steps.length === 0}
               onClick={clearSteps}
             >
-              {clearArmed ? '确认清空' : '清空'}
+              {clearArmed ? t('确认清空') : t('清空')}
             </button>
             <button type="button" className="tools-btn" onClick={openFinish}>
               <CheckIcon width={14} height={14} />
-              完成
+              {t('完成')}
             </button>
             <button
               type="button"
               className="tools-btn ghost"
               onClick={() => void window.qxai.tools.close()}
             >
-              关闭
+              {t('关闭')}
             </button>
           </div>
         </div>
@@ -515,13 +529,18 @@ export function ToolsApp(): React.JSX.Element {
         <div className="tools-running-badge">
           <span className="tools-running-dot" />
           <span>
-            执行中
+            {t('执行中')}
             {runState
-              ? ` · 第 ${runState.round}/${runState.totalRounds} 轮 · 步骤 ${runState.step}/${runState.totalSteps}`
+              ? t(' · 第 {round}/{rounds} 轮 · 步骤 {step}/{steps}', {
+                  round: runState.round,
+                  rounds: runState.totalRounds,
+                  step: runState.step,
+                  steps: runState.totalSteps
+                })
               : ''}
           </span>
-          {runState?.label ? <span className="tools-running-label">{runState.label}</span> : null}
-          <span className="tools-running-label">右下角浮条可中断</span>
+          {runState?.label ? <span className="tools-running-label">{t(runState.label)}</span> : null}
+          <span className="tools-running-label">{t('右下角浮条可中断')}</span>
         </div>
       )}
 
@@ -536,15 +555,16 @@ export function ToolsApp(): React.JSX.Element {
           <div className="tools-dialog">
             <div className="tools-dialog-head">
               <div>
-                <strong>开始执行</strong>
+                <strong>{t('开始执行')}</strong>
                 <span>
-                  {steps.length} 个节点{steps.some((step) => step.kind === 'ai') ? ' · 包含 AI 撰写' : ''}
+                  {t('{n} 个节点', { n: steps.length })}
+                  {steps.some((step) => step.kind === 'ai') ? t(' · 包含 AI 撰写') : ''}
                 </span>
               </div>
               <button
                 type="button"
                 className="icon-button small"
-                title="返回"
+                title={t('返回')}
                 onClick={() => setDialog('none')}
               >
                 <CloseIcon width={14} height={14} />
@@ -552,7 +572,7 @@ export function ToolsApp(): React.JSX.Element {
             </div>
 
             <label className="tools-field">
-              <span>重复次数</span>
+              <span>{t('重复次数')}</span>
               <input
                 type="number"
                 min={1}
@@ -573,30 +593,31 @@ export function ToolsApp(): React.JSX.Element {
                 checked={newDesktop}
                 onChange={(event) => setNewDesktop(event.target.checked)}
               />
-              后台隔离执行（我换到新桌面）
+              {t('后台隔离执行（我换到新桌面）')}
             </label>
             {newDesktop ? (
               <p className="tools-dialog-tip">
-                会把您切到「QxAI 工作区」虚拟桌面，操作流留在原桌面继续运行。后台模式不移动鼠标、不抢前台，您可以在新桌面正常工作；右下角浮条可随时切换桌面或中断。
+                {t('会把您切到「QxAI 工作区」虚拟桌面，操作流留在原桌面继续运行。后台模式不移动鼠标、不抢前台，您可以在新桌面正常工作；右下角浮条可随时切换桌面或中断。')}
               </p>
             ) : null}
 
             {steps.some((step) => step.kind === 'ai') ? (
               <label className="tools-field">
-                <span>关联会话（AI 撰写的上下文）</span>
+                <span>{t('关联会话（AI 撰写的上下文）')}</span>
                 <select
                   value={targetConversationId}
                   onChange={(event) => setTargetConversationId(event.target.value)}
                 >
-                  <option value="__new__">新建会话</option>
+                  <option value="__new__">{t('新建会话')}</option>
                   {conversations.map((conversation) => (
                     <option key={conversation.id} value={conversation.id}>
-                      {conversation.title} · {conversation.messageCount} 条消息
+                      {conversation.title} ·{' '}
+                      {t('{n} 条消息', { n: conversation.messageCount })}
                     </option>
                   ))}
                   {targetConversationId !== '__new__' &&
                   !conversations.some((item) => item.id === targetConversationId) ? (
-                    <option value={targetConversationId}>原会话（已删除或为空）</option>
+                    <option value={targetConversationId}>{t('原会话（已删除或为空）')}</option>
                   ) : null}
                 </select>
               </label>
@@ -608,31 +629,31 @@ export function ToolsApp(): React.JSX.Element {
                 checked={saveChecked}
                 onChange={(event) => setSaveChecked(event.target.checked)}
               />
-              保存此操作流
+              {t('保存此操作流')}
             </label>
             {saveChecked ? (
               <label className="tools-field">
-                <span>操作流名称</span>
+                <span>{t('操作流名称')}</span>
                 <input
                   type="text"
                   maxLength={80}
                   value={saveName}
-                  placeholder={`操作流 ${steps.length} 步`}
+                  placeholder={t('操作流 {n} 步', { n: steps.length })}
                   onChange={(event) => setSaveName(event.target.value)}
                 />
               </label>
             ) : null}
 
             <p className="tools-dialog-tip">
-              执行时本窗口会暂时隐藏并让出鼠标；完成后自动回到这里，可以继续修改或再次运行。
+              {t('执行时本窗口会暂时隐藏并让出鼠标；完成后自动回到这里，可以继续修改或再次运行。')}
             </p>
 
             <div className="tools-dialog-actions">
               <button type="button" className="tools-btn ghost" onClick={() => setDialog('none')}>
-                返回
+                {t('返回')}
               </button>
               <button type="button" className="tools-btn primary" onClick={() => void startRun()}>
-                开始执行
+                {t('开始执行')}
               </button>
             </div>
           </div>
